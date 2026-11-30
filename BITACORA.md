@@ -1,5 +1,10 @@
 # Bitácora de Cambios — TR4INER Funnels
 
+## 2026-11-30 — Ruta: portadas de «Si dices siempre ‘El lunes empiezo’ mira esto»
+
+- **Pedido del usuario:** la lección se veía sin portada (gris con «…»): nació en R2 y su `thumbnail.jpg` no existe.
+- **Cambio:** portadas del equipo en `biblioteca/assets/ruta/portadas/hombres/lunes-empiezo-{480,960}.webp` (Anthoni con el hombre) y `mujeres/lunes-empiezo-{480,960}.webp` (Anthoni con la mujer), WebP 960×540 y 480×270 desde los JPG de 1920×1080. El CRM las asigna en `genesis-preview-segments.json` (bitácora del CRM, mismo día). Publicar este repo ANTES que el CRM.
+
 ## 2026-11-23 — Ruta: pruebas A/B de la evaluación y resultado con un solo botón (publicado)
 
 - **Qué:** los avisos de la evaluación y el recordatorio del test usan el texto que manda el CRM para cada persona (`memberSession.pruebasRuta`, con los de antes de respaldo); la franja del chat también, y ahora admite un aviso sin botón (días 25–29 con test). Cada vista y clic va a `/api/genesis/prueba` (una vez por persona y prueba). Resultado: negritas del CRM, un solo botón (sin «Ahora no»), «Tus macros ya están actualizados» bajo las calorías de hoy. WhatsApp: «Hola, acabo de ver mi resultado y quiero aplicar al Método Tr4iner 1 a 1. ¿Cómo funciona?».
