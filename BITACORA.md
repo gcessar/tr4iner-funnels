@@ -1,6 +1,6 @@
 # Bitácora de Cambios — TR4INER Funnels
 
-## 2026-12-01 — Chat de la Ruta: arreglos rápidos del análisis de las dos primeras semanas (sin publicar)
+## 2026-12-01 — Chat de la Ruta: arreglos rápidos del análisis de las dos primeras semanas (publicado)
 
 - **Pedido del usuario:** «Arreglos del chat», sobre el análisis del CRM `docs/analisis-chat-ruta-2026-12-01.md` (sección 4.1). Rama `work/ruta-chat-arreglos`.
 - **Dónde está cada cosa (prompt + temario):** el chat mandaba a buscar un «enlace de descarga» de la rutina que no existe (29 respuestas a 13 personas) y a «la app», que es sólo de clientes. Nuevo bloque `DÓNDE ESTÁ CADA COSA EN SU RUTA` («Tu rutina» en «Entrenamiento de pesas», test en «Alimentación», sin app ni descargas) y el resumen de `ruta-rutina-intro` ya no habla del enlace.
@@ -11,6 +11,7 @@
 - **Salud (prompt):** «Lo necesito por salud» pregunta qué le pasa, sin precio; no suponer diagnósticos; con depresión o un momento difícil, traspaso sin hablar de precio.
 - **Fit4 (`api/genesis/chat/index.js`):** la crisis se revisa antes del atajo y cada turno se guarda (`accion` `fit4` o `crisis`).
 - **Verificación:** 130 tests en verde. Repetición de las 861 respuestas reales del chat nuevo con las reglas corregidas (salida cruda del agente guardada): 0 errores, 152 cambian (148 sin botones falsos, 10 cierres tras la tarjeta en vez de repetirla, 21 preguntas repetidas quitadas, 1 «te abro», 1 «te escribe»). No probado con el agente real.
+- **Publicación (OK del usuario: «Sí, publícalo»):** `main` 08bc537 → 2207d30, deployment de Production `tr4iner-funnels-p1kq1eh8a` Ready. Los registros muestran a los miembros cargando la Ruta y el chat sin errores; al cierre todavía no había una conversación con la versión nueva.
 - **Fuera de este arreglo:** sacar correo y nombre del enlace a /fit4 (antes hay que revisar el autocompletado de Hotmart); que el CRM acepte `chat_fit4`/`chat_fit4_click`; que el traspaso nombre el precio sólo si lo preguntó y voseo/tuteo (decisiones del usuario); cambios de diseño de la sección 4.2.
 
 
