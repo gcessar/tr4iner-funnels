@@ -100,14 +100,14 @@ test('Lima y Cuba ya no cuentan como mercado alto; EE. UU. sí', () => {
 });
 
 test('el WhatsApp sale del lado en que se registró, dice quién responde y lleva lo que contó', () => {
-  const va = responder({ mensaje: 'Te paso con una persona del equipo.', accion: 'pasar_a_whatsapp', resumen_whatsapp: 'Quiero bajar la grasa del abdomen', calificacion: {} }, 'Quiero que me guíen',
+  const va = responder({ mensaje: 'Te paso con una persona del equipo.', accion: 'pasar_a_whatsapp', resumen_whatsapp: 'Quiero bajar la grasa del abdomen. Entreno 3 veces por semana y no veo cambios', calificacion: {} }, 'Quiero que me guíen',
     { perfil: Object.assign({}, perfil, { atribucion: { utm_source: 'STORIES-VA', utm_campaign: 'CASOS-VA' } }), geo: geoUS });
   assert.match(va.tarjeta.url, /phone=15677024560/);
   assert.match(va.tarjeta.resumen, /^Te responde una persona del equipo de Veronika/);
   assert.match(va.tarjeta.resumen, /no tienes que repetirlo/);
   assert.doesNotMatch(va.tarjeta.resumen, /respóndelas todas/);
   const texto = decodeURIComponent(va.tarjeta.url.split('&text=')[1]);
-  assert.match(texto, /^Hola, vengo de mi Ruta Tr4iner y quiero asesoría\.\nQuiero bajar la grasa del abdomen\nEscribo desde Estados Unidos\./);
+  assert.match(texto, /^Hola, vengo de mi Ruta Tr4iner y quiero asesoría\.\nQuiero bajar la grasa del abdomen\. Entreno 3 veces por semana y no veo cambios\nEscribo desde Estados Unidos\./);
   const an = responder({ mensaje: 'Te paso con una persona del equipo.', accion: 'pasar_a_whatsapp', calificacion: { objetivo: 'Ganar músculo', dolor: 'No ve cambios' } }, 'Quiero que me guíen');
   assert.match(an.tarjeta.url, /phone=17439014239/);
   assert.match(an.tarjeta.resumen, /equipo de Anthoni/);
@@ -123,7 +123,7 @@ test('cuándo le responden: lunes a viernes 9 a 18 y sábados 9 a 13, hora de Pe
   assert.equal(en('2026-11-21T16:00:00Z'), 'abierto'); // sábado 11:00
   assert.equal(en('2026-11-21T19:00:00Z'), 'lunes'); // sábado 14:00
   assert.equal(en('2026-11-22T16:00:00Z'), 'lunes'); // domingo
-  assert.equal(en('2026-11-20T23:30:00Z'), 'lunes'); // viernes 18:30
+  assert.equal(en('2026-11-20T23:30:00Z'), 'sabado'); // viernes 18:30: el sábado de 9 a 13 se atiende (1-dic)
   const t = ruta.tarjetaWhatsApp('', perfil, 'PE', new Date('2026-11-22T16:00:00Z'));
   assert.match(t.resumen, /el lunes desde las 9 de la mañana \(hora de Perú\)\.$/);
   assert.doesNotMatch(t.resumen, /repetirlo/); // sin resumen no se promete
@@ -212,7 +212,9 @@ test('si vuelve a preguntar si es gratis y el agente repite su respuesta, sale l
   assert.match(r.ajuste, /Ibas a repetir/);
   const otra = ruta.resolverRespuesta({ mensaje: ruta.MENSAJE_COSTO_OTRA_VEZ, accion: 'ninguna', calificacion: {} }, perfil, geoUY, [], '¿Es gratis?', 'c1',
     { numero: 7, mercado: 'latam', anteriores: [anterior, ruta.MENSAJE_COSTO_OTRA_VEZ] }, {});
-  assert.match(otra.ajuste, /repitió palabra por palabra/);
+  // 1-dic: la pregunta de si quiere que la guíen ya se le hizo: no se repite.
+  assert.doesNotMatch(otra.mensaje, /por tu cuenta con tu Ruta/);
+  assert.deepEqual(otra.opciones, []);
 });
 
 test('un mensaje distinto no cuenta como repetido aunque hable de lo mismo', () => {
@@ -531,4 +533,109 @@ test('el agente no recibe la sesión en sus instrucciones ni pide negritas', () 
   assert.match(prompt, /sin negritas/);
   assert.match(prompt, new RegExp(ruta.PREGUNTA_COACH.replace(/[?¿()]/g, '\\$&')));
   assert.doesNotMatch(prompt, /\*\*/);
+});
+
+
+// ── Arreglos del 1-dic (análisis de las dos primeras semanas del chat nuevo) ──
+const conTarjeta = [{ rol: 'persona', texto: 'Quiero que me guíen' }, { rol: 'equipo', texto: 'Te paso con una persona del equipo por WhatsApp 👇 [Se le ofreció seguir por WhatsApp.]' }];
+
+test('la tarjeta promete «ya lleva lo que nos contaste» sólo si lleva algo más que el botón', () => {
+  assert.equal(ruta.resumenConContenido('Quiero ganar músculo y que me guíen.'), false);
+  assert.equal(ruta.resumenConContenido('Quiero bajar grasa y que me guíen.'), false);
+  assert.equal(ruta.resumenConContenido('Quiero bajar la grasa del abdomen. Tengo 42 años y entreno en casa.'), true);
+  const t = ruta.tarjetaWhatsApp('Quiero ganar músculo y que me guíen.', perfil, 'PE', new Date('2026-11-17T15:00:00Z'));
+  assert.doesNotMatch(t.resumen, /repetirlo/);
+});
+
+test('el resumen que viaja a WhatsApp se corta en el último punto, no en mitad de una palabra', () => {
+  const largo = 'Quiero bajar de peso después de mi segundo embarazo. Entreno en casa tres veces por semana pero no veo cambios en el abdomen ni en las piernas. Tengo hipotiroidismo controlado y quiero un plan que encaje con mis horarios de trabajo nocturno.';
+  const r = ruta.recortarResumen(largo, 220);
+  assert.ok(r.length <= 220);
+  assert.match(r, /\.$/);
+  assert.ok(largo.startsWith(r));
+});
+
+test('el viernes de noche la tarjeta dice «mañana sábado»', () => {
+  const t = ruta.tarjetaWhatsApp('', perfil, 'PE', new Date('2026-11-21T01:00:00Z')); // viernes 20:00 Lima
+  assert.match(t.resumen, /mañana sábado desde las 9/);
+});
+
+test('después de la tarjeta, un «ok» o «gracias» recibe una línea fija y no otra tarjeta (1-dic)', () => {
+  for (const acuse of ['Ok', 'Gracias', 'Por favor', 'ok gracias', 'Escríbanme', 'Hola']) {
+    const r = ruta.resolverRespuesta({ mensaje: 'Te dejo otra vez el WhatsApp 👇', accion: 'pasar_a_whatsapp', calificacion: {} }, perfil, geoUY, [], acuse, 'c1', { numero: 3, historial: conTarjeta, anteriores: [conTarjeta[1].texto] }, {});
+    assert.equal(r.tarjeta, null, acuse);
+    assert.equal(r.mensaje, ruta.CIERRE_TRAS_TARJETA, acuse);
+    assert.deepEqual(r.opciones, []);
+  }
+  // Quien ya escribió no tiene que tocar nada más.
+  for (const ya of ['Ya les escribí', 'ya envié el mensaje', 'Listo ya escribí']) {
+    const r = ruta.resolverRespuesta({ mensaje: 'Te dejo otra vez el WhatsApp 👇', accion: 'pasar_a_whatsapp', calificacion: {} }, perfil, geoUY, [], ya, 'c1', { numero: 3, historial: conTarjeta }, {});
+    assert.equal(r.mensaje, ruta.CIERRE_YA_ESCRIBIO, ya);
+    assert.equal(r.tarjeta, null);
+  }
+  // Una pregunta de precio o un pedido explícito sí vuelve a mostrar la tarjeta.
+  const precio = ruta.resolverRespuesta({ mensaje: 'x', accion: 'ninguna', calificacion: {} }, perfil, geoUY, [], '¿Cuánto cuesta?', 'c1', { numero: 3, historial: conTarjeta }, {});
+  assert.equal(precio.tarjeta.tipo, 'whatsapp');
+});
+
+test('con la tarjeta, nada de «te escribimos» ni «te contactan»: escribe ella primero', () => {
+  const r = responder({ mensaje: 'Te paso con una persona del equipo.\nTe escribimos en un rato para ver tu caso.', accion: 'pasar_a_whatsapp', resumen_whatsapp: 'Quiero bajar grasa y que me guíen.', calificacion: {} }, 'Quiero que me guíen');
+  assert.equal(r.mensaje, 'Te paso con una persona del equipo.');
+  assert.match(r.ajuste, /prometía que el equipo le escribe/);
+});
+
+test('fuera los botones que imitan acciones y el «te abro…» (1-dic: «Abrir rutina», «Ya la abro», «No la encuentro»)', () => {
+  const r = responder({ mensaje: 'Tu rutina está en «Entrenamiento de pesas», debajo del primer video.\nTe abro la lección para que la veas.\n¿La encontraste?', opciones: ['Abrir rutina', 'Ya la abro', 'No la encuentro'], accion: 'ninguna', calificacion: {} }, 'No encuentro mi rutina');
+  assert.deepEqual(r.opciones, []);
+  assert.doesNotMatch(r.mensaje, /Te abro/);
+  assert.match(r.mensaje, /Entrenamiento de pesas/);
+  const mezcla = responder({ mensaje: 'Para empezar, ¿entrenas en casa o en gimnasio?', opciones: ['En casa', 'En gimnasio', 'Ver la rutina'], accion: 'ninguna', calificacion: {} }, 'Hola');
+  assert.deepEqual(mezcla.opciones, ['En casa', 'En gimnasio']);
+});
+
+test('la pregunta que separa va una sola vez y nunca junto a la tarjeta (1-dic: 17 conversaciones la recibieron 2 a 4 veces)', () => {
+  const ya = [{ rol: 'equipo', texto: 'Para bajar grasa…\n' + ruta.PREGUNTA_COACH }, { rol: 'persona', texto: 'Tonificar mi cuerpo' }];
+  const r = ruta.resolverRespuesta({ mensaje: 'Tonificar se logra con fuerza y comida ordenada.\n' + ruta.PREGUNTA_COACH, opciones: ruta.OPCIONES_COACH, accion: 'ninguna', calificacion: {} }, perfil, geoUY, [], 'Tonificar mi cuerpo', 'c1', { numero: 2, historial: ya }, {});
+  assert.equal(r.mensaje, 'Tonificar se logra con fuerza y comida ordenada.');
+  assert.deepEqual(r.opciones, []);
+  const tarjeta = responder({ mensaje: 'Te paso con una persona del equipo 👇\n' + ruta.PREGUNTA_COACH, opciones: ruta.OPCIONES_COACH, accion: 'pasar_a_whatsapp', resumen_whatsapp: 'x', calificacion: {} }, 'Quiero que me guíen');
+  assert.doesNotMatch(tarjeta.mensaje, /por tu cuenta/);
+  assert.deepEqual(tarjeta.opciones, []);
+  // Botones sin la pregunta: si todavía no se ofreció, se agrega la pregunta.
+  const sinPregunta = ruta.resolverRespuesta({ mensaje: 'Para ganar músculo hace falta progresar en las cargas.', opciones: ruta.OPCIONES_COACH, accion: 'ninguna', calificacion: {} }, perfil, geoUY, [], 'Ganar músculo', 'c1', { numero: 1, historial: [] }, {});
+  assert.match(sinPregunta.mensaje, /por tu cuenta con tu Ruta\?$/);
+  assert.deepEqual(sinPregunta.opciones, ruta.OPCIONES_COACH);
+});
+
+test('«sigo por mi cuenta» se reconoce con errores de tipeo y otras formas', () => {
+  for (const m of ['Quiero segur por mi cuenta, pero como vuelvo a ese video', 'Seguiré por mi cuenta', 'Por ahora sola', 'prefiero seguir con mi ruta', 'Sigo por mi cuenta']) {
+    assert.equal(ruta.estadoDeLaCharla([{ rol: 'persona', texto: m }]).porSuCuenta, true, m);
+  }
+});
+
+test('«siguiente» no es «guíe»: un «sí» a «¿te digo la siguiente?» no manda a WhatsApp a quien sigue sola', () => {
+  assert.notEqual((ruta.ofertaEn('¿Quieres que te diga la siguiente también?') || {}).tipo, 'empezar');
+  const hist = [{ rol: 'persona', texto: 'Sigo por mi cuenta' }, { rol: 'equipo', texto: 'Mira la lección de la rutina.\nSi quieres, te digo la siguiente que te conviene ver.' }];
+  const r = ruta.resolverRespuesta({ mensaje: 'La siguiente es «Si haces dieta y no pierdes grasa, mira esto».\n¿Te la anoto?', accion: 'ninguna', calificacion: {} }, perfil, { pais: 'PA' }, [], 'Sí', 'c1', { numero: 4, historial: hist, anteriores: [hist[1].texto] }, {});
+  assert.equal(r.tarjeta, null);
+});
+
+test('quien dijo que es menor de edad lo sigue siendo en toda la conversación', () => {
+  const hist = [{ rol: 'persona', texto: 'Tengo 15 años y quiero ganar músculo' }, { rol: 'equipo', texto: 'Tu Ruta tiene orientaciones para empezar.\n¿Entrenas?' }];
+  assert.equal(ruta.estadoDeLaCharla(hist).menor, true);
+  const r = ruta.resolverRespuesta({ mensaje: 'x', accion: 'ninguna', calificacion: {} }, perfil, geoUY, [], 'Quiero que me guíen', 'c1', { numero: 2, historial: hist }, {});
+  assert.equal(r.tarjeta, null);
+});
+
+test('muletillas nuevas y el eco «… es justo lo que …» se sacan del arranque', () => {
+  assert.equal(ruta.sinMuletilla('Nos parece bien.\nTu primer paso es abrir «EMPIEZA AQUÍ».').mensaje, 'Tu primer paso es abrir «EMPIEZA AQUÍ».');
+  assert.equal(ruta.sinEco('Bajar grasa es justo lo que el coach ordena contigo. Empieza por la comida de la noche.').mensaje, 'Empieza por la comida de la noche.');
+});
+
+test('el agente sabe dónde está la rutina y que no hay app ni descargas', () => {
+  const prompt = require('../lib/ruta-chat-prompt.js');
+  assert.match(prompt, /DÓNDE ESTÁ CADA COSA EN SU RUTA/);
+  assert.match(prompt, /«Tu rutina» dentro del módulo «Entrenamiento de pesas»/);
+  assert.match(prompt, /no tiene app ni descargas/);
+  assert.doesNotMatch(prompt, /no la pueden descargar/);
 });

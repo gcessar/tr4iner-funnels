@@ -148,9 +148,25 @@ module.exports = async function chat(request, response) {
 
   // Los países de lib/paises-fit4.js, por la IP (18-nov; antes Cuba y Venezuela a WhatsApp): no
   // pasan por el agente ni van a WhatsApp, cualquier mensaje se contesta con FIT4CHALLENGE.
+  // 1-dic: antes de Fit4 se revisa la crisis (una frase como «no quiero vivir así» recibía la venta
+  // en vez de las líneas de ayuda) y cada turno se guarda: desde el 18-nov estos chats no dejaban
+  // rastro en el CRM (~11% de los chats) y no se podía medir nada.
   if (!ruta.chatDisponiblePara(geo)) {
-    const solo = ruta.respuestaFit4(perfil);
-    return response.status(200).json({ mensaje: solo.mensaje, opciones: [], tarjeta: solo.tarjeta, eco: eco, ajuste: null });
+    const crisis = ruta.hayCrisis(mensaje);
+    const solo = crisis ? ruta.respuestaDeCrisis(geo.pais, {}) : ruta.respuestaFit4(perfil);
+    await guardarTurno(request, response, {
+      conversacion: conversacion,
+      mensajeUsuario: mensaje,
+      mercado: mercado,
+      paisIp: geo.pais || null,
+      estadoRuta: perfil.estado_ruta || null,
+      promptVersion: 'fit4',
+      mensajeEquipo: solo.mensaje,
+      tarjeta: solo.tarjeta,
+      accion: crisis ? 'crisis' : 'fit4',
+      latenciaMs: 0
+    });
+    return response.status(200).json({ mensaje: solo.mensaje, opciones: [], tarjeta: solo.tarjeta, eco: eco, ajuste: crisis ? solo.ajuste : null });
   }
 
   const historial = await historialDe(request, response, conversacion);

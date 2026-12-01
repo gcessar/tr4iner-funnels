@@ -349,3 +349,20 @@ test('el agente no habla con los países de Fit4; la página monta el chat de Fi
   assert.equal(res.headers['Cache-Control'],'private, no-store');
  }
 });
+
+// 1-dic: el atajo de Fit4 guardaba nada y respondía con la venta aun ante una crisis.
+test('países de Fit4: cada turno queda guardado y una crisis recibe las líneas de ayuda, no Fit4',async()=>{
+ let llamadas=simular({agente:{mensaje:'Hola.',accion:'ninguna'}});
+ let {req,res}=pedir('hola',{headers:{'x-vercel-ip-country':'VE'}});
+ await chat(req,res);
+ assert.equal(res.body.tarjeta.tipo,'fit4');
+ assert.equal(llamadas.turnos.length,1);
+ assert.equal(llamadas.turnos[0].accion,'fit4');
+ assert.equal(llamadas.turnos[0].promptVersion,'fit4');
+ llamadas=simular({agente:{mensaje:'Hola.',accion:'ninguna'}});
+ ({req,res}=pedir('no quiero vivir así',{headers:{'x-vercel-ip-country':'VE'}}));
+ await chat(req,res);
+ assert.equal(res.body.tarjeta.tipo,'ayuda');
+ assert.equal(llamadas.agente,null);
+ assert.equal(llamadas.turnos[0].accion,'crisis');
+});

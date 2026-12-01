@@ -1,5 +1,19 @@
 # Bitácora de Cambios — TR4INER Funnels
 
+## 2026-12-01 — Chat de la Ruta: arreglos rápidos del análisis de las dos primeras semanas (sin publicar)
+
+- **Pedido del usuario:** «Arreglos del chat», sobre el análisis del CRM `docs/analisis-chat-ruta-2026-12-01.md` (sección 4.1). Rama `work/ruta-chat-arreglos`.
+- **Dónde está cada cosa (prompt + temario):** el chat mandaba a buscar un «enlace de descarga» de la rutina que no existe (29 respuestas a 13 personas) y a «la app», que es sólo de clientes. Nuevo bloque `DÓNDE ESTÁ CADA COSA EN SU RUTA` («Tu rutina» en «Entrenamiento de pesas», test en «Alimentación», sin app ni descargas) y el resumen de `ruta-rutina-intro` ya no habla del enlace.
+- **Botones que imitan acciones:** el servidor saca «Abrir…», «Ver…», «Ya la abro», «No la encuentro» (si queda uno, ninguno) y la frase «te abro…» (`ACCION_FALSA_RE`, `TE_ABRO_RE`).
+- **La pregunta que separa, una sola vez:** si ya se hizo o eligió seguir sola, se saca con sus botones; con la tarjeta de WhatsApp, sin pregunta ni botones; botones sin pregunta → se agrega la pregunta o se vacían. «Sigo por mi cuenta» con errores de tipeo (`ELIGIO_SU_CUENTA_RE`).
+- **Después de la tarjeta:** a un «ok», «gracias», «por favor», «escríbanme» → línea fija «Toca el botón… y envía el mensaje», sin repetir la tarjeta; a «ya les escribí» → «Listo: del otro lado te responde una persona». Sin «te escribimos / te contactan» con la tarjeta.
+- **Otros arreglos:** «siguiente» ya no cuenta como «guíe» (palabras completas en `OFRECE_EMPEZAR_RE`), y quien eligió seguir sola sólo vuelve a WhatsApp si lo pide; repetidos comparados sin la nota del CRM; muletillas «Nos parece bien», «Listo», «Bien,» y eco «… es justo lo que …»; el resumen a WhatsApp se corta en el último punto y la tarjeta promete «ya lleva lo que nos contaste» sólo si lleva algo más que el botón; Belice y otros países en el mensaje; el viernes de noche la tarjeta dice «mañana sábado» (error del 17-nov, con test que lo afirmaba); menor de edad marcado en toda la conversación; textos que hablaban de la sesión o del «paso 6».
+- **Salud (prompt):** «Lo necesito por salud» pregunta qué le pasa, sin precio; no suponer diagnósticos; con depresión o un momento difícil, traspaso sin hablar de precio.
+- **Fit4 (`api/genesis/chat/index.js`):** la crisis se revisa antes del atajo y cada turno se guarda (`accion` `fit4` o `crisis`).
+- **Verificación:** 130 tests en verde. Repetición de las 861 respuestas reales del chat nuevo con las reglas corregidas (salida cruda del agente guardada): 0 errores, 152 cambian (148 sin botones falsos, 10 cierres tras la tarjeta en vez de repetirla, 21 preguntas repetidas quitadas, 1 «te abro», 1 «te escribe»). No probado con el agente real.
+- **Fuera de este arreglo:** sacar correo y nombre del enlace a /fit4 (antes hay que revisar el autocompletado de Hotmart); que el CRM acepte `chat_fit4`/`chat_fit4_click`; que el traspaso nombre el precio sólo si lo preguntó y voseo/tuteo (decisiones del usuario); cambios de diseño de la sección 4.2.
+
+
 ## 2026-11-30 — Ruta: portadas de «Si dices siempre ‘El lunes empiezo’ mira esto»
 
 - **Pedido del usuario:** la lección se veía sin portada (gris con «…»): nació en R2 y su `thumbnail.jpg` no existe.
