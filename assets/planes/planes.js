@@ -58,8 +58,10 @@
   var MODO_WA = raiz.getAttribute("data-modo") === "whatsapp";
   // Visitas de los países que sólo gastan WhatsApp de ManyChat (18-nov-2026, lib/paises-fit4.js):
   // el middleware deja la cookie `tr4_fit4_geo` y acá el WhatsApp se cambia por un botón a
-  // Fit4. Sin la cookie, la página queda como siempre.
-  var FIT4_GEO = MODO_WA && /(?:^|;\s*)tr4_fit4_geo=1(?:;|$)/.test(document.cookie || "");
+  // Fit4. Sin la cookie, la página queda como siempre. Con `data-fit4="no"` la página manda a
+  // TODOS al WhatsApp aunque la cookie exista (la deja cualquier caso con planes visitado antes):
+  // la lista de espera del 4 de enero /enero27, pedido del usuario del 3-dic-2026.
+  var FIT4_GEO = MODO_WA && raiz.getAttribute("data-fit4") !== "no" && /(?:^|;\s*)tr4_fit4_geo=1(?:;|$)/.test(document.cookie || "");
   var FUNNEL = (raiz.getAttribute("data-funnel") || (TEMA === "neu" ? "AN" : "VA")).toUpperCase() === "VA" ? "VA" : "AN";
   if (!/^[a-z0-9]{2,20}$/.test(SLUG)) return;
 
