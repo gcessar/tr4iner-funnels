@@ -57,23 +57,25 @@
   <!-- Página de campaña: no se indexa (regla SEO/GEO de AGENTS.md) y no va al sitemap. -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#F2F3F5" />
-  <title>Cupos agotados para el 4 de enero · TR4INER</title>
-  <meta name="description" content="Se agotaron los cupos para empezar el 4 de enero con TR4INER. Entra a la lista de espera por WhatsApp." />
+  <title>Empieza el 2027 con TR4INER · Grupo del 4 de enero</title>
+  <meta name="description" content="El 4 de enero abrimos el nuevo grupo de TR4INER. Empieza el 2027 con asesoría profesional: deja tu WhatsApp y te contamos cómo." />
   <link rel="canonical" href="https://metodo.tr4iner.com/enero27" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="TR4INER" />
   <meta property="og:url" content="https://metodo.tr4iner.com/enero27" />
-  <meta property="og:title" content="Cupos agotados para el 4 de enero" />
-  <meta property="og:description" content="Entra a la lista de espera de TR4INER por WhatsApp." />
+  <meta property="og:title" content="Empieza el 2027 con asesoría profesional" />
+  <meta property="og:description" content="El 4 de enero abrimos el nuevo grupo de TR4INER. Escríbenos por WhatsApp." />
   <meta property="og:image" content="https://metodo.tr4iner.com/assets/caso-estudio-an/poster-1200.webp" />
   <link rel="icon" href="/assets/empezar/favicon-48.png" sizes="48x48" type="image/png" />
   <link rel="dns-prefetch" href="https://video.mediatr4iner.com" />
 
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/stack-sans-headline-normal-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/lexend-normal-latin.woff2" crossorigin>
-  <!-- La lista de espera usa la pieza compartida de las páginas de planes en modo WhatsApp:
+  <!-- El video de testimonios es el mismo del inicio de tr4iner.com (R2, wp-inicio).
+       La tarjeta usa la pieza compartida de las páginas de planes en modo WhatsApp:
        pide el número, lo guarda en el CRM (DiagnosticoContacto, slug enero27) y abre el
        WhatsApp de ManyChat. Debajo monta los 19 testimonios en video. -->
+  <link rel="stylesheet" href="/assets/vsl/vsl.css?v=20261116" />
   <link rel="stylesheet" href="/assets/planes/planes.css?v=20261118" />
   <style>
   @font-face{font-family:"Stack Sans Headline";font-style:normal;font-weight:200 700;font-display:swap;src:url("/assets/fonts/stack-sans-headline-normal-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
@@ -186,34 +188,18 @@
       text-wrap: pretty;
     }
 
-    /* ── Antes y después ───────────────────────────────── */
-    .antes-despues {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(8px, 2vw, 16px);
+    /* ── Video de testimonios (el del inicio de tr4iner.com) ── */
+    .video-testimonios {
       max-width: 760px;
       margin: clamp(26px, 5vw, 40px) auto 0;
-      list-style: none;
-    }
-    .antes-despues figure {
       overflow: hidden;
       border-radius: var(--radius-soft);
-      background: var(--surface);
-      box-shadow: 6px 6px 14px var(--neu-dark-soft), -6px -6px 14px var(--neu-light);
+      background: #000;
+      box-shadow: 8px 8px 18px var(--neu-dark-soft), -8px -8px 18px var(--neu-light);
     }
-    .antes-despues img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
-    .antes-despues figcaption {
-      padding: 7px 4px 8px;
-      color: var(--ink-soft);
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-align: center;
-      text-transform: uppercase;
-    }
-    .antes-despues-nota { margin-top: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+    .video-nota { margin-top: 12px; color: var(--muted); font-size: 13px; text-align: center; }
 
-    /* La tarjeta de la lista de espera y los testimonios (planes.js). */
+    /* La tarjeta del WhatsApp y los testimonios (planes.js). */
     .lista { margin-top: clamp(40px, 8vw, 72px); scroll-margin-top: 16px; }
     .lista-head { max-width: 620px; margin: 0 auto clamp(22px, 4vw, 32px); text-align: center; }
     .lista-head h2, .incluye h2 {
@@ -299,37 +285,22 @@
 
   <main class="page">
     <header class="hero">
-      <p class="kicker">TR4INER · Empezamos el 4 de enero</p>
-      <p class="sello">Cupos agotados</p>
-      <h1>Se llenaron los cupos del 4&nbsp;de&nbsp;enero. <em>Tu decisión no tiene que esperar.</em></h1>
-      <p class="dek">Muchas personas decidieron que este año sí es el suyo. Si tú también lo sientes, entra a la lista de espera: deja tu WhatsApp, envíanos el mensaje y el equipo de TR4INER te cuenta cómo empezar.</p>
+      <p class="kicker">TR4INER · Cierre de año</p>
+      <p class="sello">Abrimos el 4 de enero</p>
+      <h1>Que el 2027 sea el año en que <em>por fin empiezas.</em></h1>
+      <p class="dek">El 4 de enero abrimos el nuevo grupo de TR4INER: entrenamiento, alimentación y seguimiento con asesoría profesional, hechos para tu vida. Cierra este año con una decisión y empieza el próximo acompañado.</p>
 
-      <!-- Las fotos de antes y después de los casos de estudio (las mismas de /casos-de-estudio). -->
-      <ul class="antes-despues" aria-label="Resultados de clientes de TR4INER">
-        <li><figure>
-          <img src="/assets/casos-optin/flor-240.webp" srcset="/assets/casos-optin/flor-240.webp 240w, /assets/casos-optin/flor-480.webp 480w" sizes="(min-width: 800px) 180px, calc((100vw - 52px) / 4)" width="480" height="480" fetchpriority="high" decoding="async" alt="Flor: antes a la izquierda y después a la derecha">
-          <figcaption>Flor</figcaption>
-        </figure></li>
-        <li><figure>
-          <img src="/assets/casos-optin/dashiel-240.webp" srcset="/assets/casos-optin/dashiel-240.webp 240w, /assets/casos-optin/dashiel-480.webp 480w" sizes="(min-width: 800px) 180px, calc((100vw - 52px) / 4)" width="480" height="480" decoding="async" alt="Dashiel: antes a la izquierda y después a la derecha">
-          <figcaption>Dashiel</figcaption>
-        </figure></li>
-        <li><figure>
-          <img src="/assets/casos-optin/andrea-240.webp" srcset="/assets/casos-optin/andrea-240.webp 240w, /assets/casos-optin/andrea-480.webp 480w" sizes="(min-width: 800px) 180px, calc((100vw - 52px) / 4)" width="480" height="480" decoding="async" alt="Andrea: antes a la izquierda y después a la derecha">
-          <figcaption>Andrea</figcaption>
-        </figure></li>
-        <li><figure>
-          <img src="/assets/casos-optin/christian-240.webp" srcset="/assets/casos-optin/christian-240.webp 240w, /assets/casos-optin/christian-480.webp 480w" sizes="(min-width: 800px) 180px, calc((100vw - 52px) / 4)" width="480" height="480" decoding="async" alt="Christian: antes a la izquierda y después a la derecha">
-          <figcaption>Christian</figcaption>
-        </figure></li>
-      </ul>
-      <p class="antes-despues-nota">Flor, Dashiel, Andrea y Christian también tuvieron un primer día. Antes a la izquierda, después a la derecha.</p>
+      <!-- El mismo video del inicio de tr4iner.com. Sin autoplay, como allá: carga sólo la portada. -->
+      <div class="video-testimonios">
+        <div data-tr4vsl="wp-inicio" data-tr4vsl-autoplay="no" style="width: 100%;"></div>
+      </div>
+      <p class="video-nota">Escucha a quienes ya dieron el paso.</p>
     </header>
 
     <section class="lista" id="lista" aria-labelledby="lista-title">
       <div class="lista-head">
-        <p class="kicker">Lista de espera</p>
-        <h2 id="lista-title">Tu cambio empieza con un mensaje. <em>Escríbenos.</em></h2>
+        <p class="kicker">Grupo del 4 de enero</p>
+        <h2 id="lista-title">Tu nuevo año empieza con <em>un mensaje.</em></h2>
       </div>
       <!-- data-cabecera="no": el título lo pone la página. Los textos de la tarjeta cambian
            con los atributos data-* (ver el encabezado de planes.js); la lógica es la misma de
@@ -339,15 +310,15 @@
         data-fit4="no" data-funnel="AN" data-slug="enero27" data-ruta="/enero27"
         data-tema="neu" data-testimonios="todos" data-cabecera="no"
         data-mensaje="Hola, quiero mi cupo para el 4 de enero"
-        data-boton="Entrar a la lista de espera"
-        data-etiqueta="Lista de espera del 4 de enero por WhatsApp"
-        data-privacidad="Tu número sólo lo usa el equipo de TR4INER para escribirte sobre la lista de espera."
-        data-pasos='[["Dejas tu WhatsApp","y entras a la lista de espera del 4 de enero."],["Envías el mensaje","que se abre listo en el chat con el equipo de TR4INER."],["Te contamos cómo empezar","y damos juntos el primer paso."]]'></div>
+        data-boton="Quiero empezar el 4 de enero"
+        data-etiqueta="Grupo del 4 de enero por WhatsApp"
+        data-privacidad="Tu número sólo lo usa el equipo de TR4INER para escribirte sobre el grupo del 4 de enero."
+        data-pasos='[["Dejas tu WhatsApp","para empezar con el grupo del 4 de enero."],["Envías el mensaje","que se abre listo en el chat con el equipo de TR4INER."],["Te contamos cómo empezar","con tu asesoría profesional, y damos juntos el primer paso."]]'></div>
     </section>
 
     <section class="incluye" aria-labelledby="incluye-title">
       <div class="incluye-head">
-        <p class="kicker">Contigo en cada paso</p>
+        <p class="kicker">Asesoría profesional</p>
         <h2 id="incluye-title">Todo un equipo <em>a tu lado.</em></h2>
       </div>
       <ul>
@@ -362,8 +333,8 @@
         <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span><strong>Una comunidad</strong>De personas con tu mismo objetivo.</span></li>
       </ul>
-      <p class="cierre">El cuerpo que quieres no empieza en enero. Empieza con la decisión que tomas hoy.</p>
-      <p class="otra-vez"><a href="#lista" id="volver-lista">Quiero mi lugar en la lista</a></p>
+      <p class="cierre">No hace falta esperar el momento perfecto. Hace falta decidir. Del resto te acompañamos nosotros.</p>
+      <p class="otra-vez"><a href="#lista" id="volver-lista">Quiero empezar el 4 de enero</a></p>
     </section>
 
     <footer>
@@ -417,6 +388,7 @@
   </script>
 
   <script src="/attribution.js"></script>
+  <script src="/assets/vsl/vsl.js?v=20261116" defer></script>
   <script src="/assets/planes/planes.js?v=20261203" defer></script>
 </body>
 </html>
