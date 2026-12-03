@@ -31,6 +31,15 @@
   Ruta pasa en `funnel=AN|VA`, y no el de la página. Los testimonios siguen igual. Quitar
   el atributo vuelve a los planes.
 
+  Textos propios (3-dic-2026, lista de espera /enero27): una página en modo WhatsApp que no
+  es de diagnóstico cambia los textos de la tarjeta sin tocar la lógica, con atributos
+  opcionales del contenedor. Sin ellos la tarjeta queda igual que siempre.
+      data-mensaje="Hola, …"            el texto con que se abre el WhatsApp
+      data-boton="Entrar a la lista"    el botón
+      data-etiqueta="…"                 el nombre de la tarjeta para lectores de pantalla
+      data-privacidad="…"               la línea de debajo del botón
+      data-pasos='[["Negrita","resto"],…]'  los tres pasos (JSON; texto, no HTML)
+
   El número va al CRM por `/api/genesis/diagnostico` (mismo dominio, el puente de la Ruta).
   Quien llega desde la Ruta Tr4iner (`utm_medium=RUTA-TR4INER`) con su sesión en este
   navegador no escribe nada: ve los tres últimos dígitos del número que dejó al registrarse
@@ -66,6 +75,25 @@
     VA: { numero: "15677024560", visible: "+1 567 702 4560", equipo: "el equipo de Veronika" }
   };
   var CRM_DIAGNOSTICO = "/api/genesis/diagnostico";
+  // Textos propios de la página (ver el encabezado). Se escapan: son texto, no HTML.
+  function escaparHtml(texto) {
+    return String(texto).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var TEXTO = {
+    mensaje: (raiz.getAttribute("data-mensaje") || "").trim(),
+    boton: (raiz.getAttribute("data-boton") || "").trim(),
+    etiqueta: (raiz.getAttribute("data-etiqueta") || "").trim(),
+    privacidad: (raiz.getAttribute("data-privacidad") || "").trim(),
+    pasos: null
+  };
+  try {
+    var pasosPagina = JSON.parse(raiz.getAttribute("data-pasos") || "null");
+    if (Array.isArray(pasosPagina) && pasosPagina.length && pasosPagina.every(function (p) {
+      return Array.isArray(p) && p.length === 2 && typeof p[0] === "string" && typeof p[1] === "string";
+    })) TEXTO.pasos = pasosPagina;
+  } catch (error) { /* quedan los pasos de siempre */ }
   var CASO_DE_PAGINA = { flor: "Flor", dashiel: "Dashiel", andrea: "Andrea", christian: "Christian", florva: "Flor", rositava: "Rosita", andreava: "Andrea" };
 
   // ── Marcado ───────────────────────────────────────────────────
@@ -118,11 +146,15 @@
   // títulos repetidos. El equipo y el número se completan abajo, cuando ya se sabe si la
   // visita es de AN o de VA.
   var HTML_DIAGNOSTICO =
-    '<article class="plan diag" aria-label="Sesión de diagnóstico por WhatsApp">' +
+    '<article class="plan diag" aria-label="' + escaparHtml(TEXTO.etiqueta || "Sesión de diagnóstico por WhatsApp") + '">' +
       '<ol class="diag-pasos">' +
-        '<li><span class="diag-n" aria-hidden="true">1</span><span><strong>Dejas tu WhatsApp</strong> y se abre el chat con <span class="diag-equipo">' + WHATSAPP[FUNNEL].equipo + '</span>.</span></li>' +
-        '<li><span class="diag-n" aria-hidden="true">2</span><span><strong>Un coach revisa tu caso</strong> contigo: tu objetivo, tus horarios y lo que ya intentaste.</span></li>' +
-        '<li><span class="diag-n" aria-hidden="true">3</span><span><strong>Te dice cómo podemos ayudarte</strong> y si nuestro acompañamiento es para ti.</span></li>' +
+        (TEXTO.pasos
+          ? TEXTO.pasos.map(function (paso, i) {
+              return '<li><span class="diag-n" aria-hidden="true">' + (i + 1) + '</span><span><strong>' + escaparHtml(paso[0]) + '</strong> ' + escaparHtml(paso[1]) + '</span></li>';
+            }).join("")
+          : '<li><span class="diag-n" aria-hidden="true">1</span><span><strong>Dejas tu WhatsApp</strong> y se abre el chat con <span class="diag-equipo">' + WHATSAPP[FUNNEL].equipo + '</span>.</span></li>' +
+            '<li><span class="diag-n" aria-hidden="true">2</span><span><strong>Un coach revisa tu caso</strong> contigo: tu objetivo, tus horarios y lo que ya intentaste.</span></li>' +
+            '<li><span class="diag-n" aria-hidden="true">3</span><span><strong>Te dice cómo podemos ayudarte</strong> y si nuestro acompañamiento es para ti.</span></li>') +
       '</ol>' +
       '<form class="diag-form" id="diag-form" novalidate>' +
         // Miembro de la Ruta con su número guardado: lo confirma con el botón.
@@ -141,8 +173,8 @@
         '</div>' +
         '<p class="diag-error" id="diag-error" role="alert"></p>' +
         // Un enlace de verdad a wa.me y no un location.href: en el iPhone abre la app directo.
-        '<a class="btn btn-principal btn-wa" id="diag-continuar" href="https://wa.me/' + WHATSAPP[FUNNEL].numero + '" target="_blank" rel="noopener">Ir a mi diagnóstico <b>' + ICONO_WA + '</b></a>' +
-        '<p class="diag-privacidad" id="diag-privacidad">Tu número sólo lo usa el equipo de TR4INER para tu diagnóstico.</p>' +
+        '<a class="btn btn-principal btn-wa" id="diag-continuar" href="https://wa.me/' + WHATSAPP[FUNNEL].numero + '" target="_blank" rel="noopener">' + escaparHtml(TEXTO.boton || "Ir a mi diagnóstico") + ' <b>' + ICONO_WA + '</b></a>' +
+        '<p class="diag-privacidad" id="diag-privacidad">' + escaparHtml(TEXTO.privacidad || "Tu número sólo lo usa el equipo de TR4INER para tu diagnóstico.") + '</p>' +
         '<p class="diag-respaldo" id="diag-respaldo" hidden>¿No se abrió WhatsApp? Escríbenos al <a id="diag-respaldo-link" href="https://wa.me/' + WHATSAPP[FUNNEL].numero + '" target="_blank" rel="noopener">' + WHATSAPP[FUNNEL].visible + '</a>.</p>' +
       '</form>' +
     '</article>';
@@ -401,9 +433,9 @@
       : (FUNNEL === "VA" || esTraficoVA(ATRIB) ? "VA" : "AN");
     var wa = WHATSAPP[destino];
     var caso = CASO_DE_PAGINA[SLUG];
-    var mensaje = caso
+    var mensaje = TEXTO.mensaje || (caso
       ? "Hola, vi el caso de " + caso + " y quiero mi sesión de diagnóstico."
-      : "Hola, quiero mi sesión de diagnóstico.";
+      : "Hola, quiero mi sesión de diagnóstico.");
     var enlaceWa = "https://wa.me/" + wa.numero + "?text=" + encodeURIComponent(mensaje);
 
     var continuar = document.getElementById("diag-continuar");

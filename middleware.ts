@@ -14,10 +14,12 @@ import { vaAFit4, destinoFit4 } from "./lib/paises-fit4";
 //
 // Desde el 18-nov-2026 también /empezar, /empezar-va y los 7 casos con planes: a los países de
 // `lib/paises-fit4.js` (los que sólo gastan WhatsApp de ManyChat) los manda a Fit4.
+// Desde el 3-dic-2026 también la lista de espera del 2 de enero (/enero27), con la misma marca.
 const PAGINAS_EMPEZAR = ["/empezar", "/empezar-va"];
 const CASOS_CON_PLANES = [
   "/testimonio-flor", "/testimonio-flor-va", "/testimonio-dashiel", "/testimonio-andrea",
-  "/testimonio-christian", "/testimonio-rosita-va/video", "/testimonio-andrea-va/video"
+  "/testimonio-christian", "/testimonio-rosita-va/video", "/testimonio-andrea-va/video",
+  "/enero27"
 ];
 export const config = {
   matcher: [
@@ -26,7 +28,8 @@ export const config = {
     "/testimonio-flor", "/testimonio-flor-va", "/testimonio-dashiel",
     "/testimonio-andrea", "/testimonio-andrea/", "/testimonio-christian", "/testimonio-christian/",
     "/testimonio-rosita-va/video", "/testimonio-rosita-va/video/",
-    "/testimonio-andrea-va/video", "/testimonio-andrea-va/video/"
+    "/testimonio-andrea-va/video", "/testimonio-andrea-va/video/",
+    "/enero27", "/enero27/"
   ]
 };
 
