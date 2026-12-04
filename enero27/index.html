@@ -38,8 +38,9 @@
   </script>
 
   <!--
-    GTM diferido, igual que /empezar: se carga con el primer toque, desliz o tecla, o a los
-    5 s del `load`. Los eventos que se empujen antes esperan en la cola del dataLayer.
+    GTM se carga apenas el navegador queda libre después de armar la página (o con el primer
+    toque): acá casi todo el valor está en medir el toque al WhatsApp, y GA4 sólo lo ve si GTM
+    ya cargó. Ver el script del final.
   -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -57,8 +58,9 @@
   <!-- Página de campaña: no se indexa (regla SEO/GEO de AGENTS.md) y no va al sitemap. -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#F2F3F5" />
+
   <title>Empieza el 2027 con TR4INER · Grupo del 4 de enero</title>
-  <meta name="description" content="El 4 de enero abrimos el nuevo grupo de TR4INER. Empieza el 2027 con asesoría profesional: deja tu WhatsApp y te contamos cómo." />
+  <meta name="description" content="El 4 de enero abrimos el nuevo grupo de TR4INER. Asesoría online de entrenamiento, alimentación y seguimiento, estés donde estés. Escríbenos por WhatsApp." />
   <link rel="canonical" href="https://metodo.tr4iner.com/enero27" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="TR4INER" />
@@ -71,12 +73,19 @@
 
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/stack-sans-headline-normal-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/lexend-normal-latin.woff2" crossorigin>
-  <!-- El video de testimonios es el mismo del inicio de tr4iner.com (R2, wp-inicio).
-       La tarjeta usa la pieza compartida de las páginas de planes en modo WhatsApp:
-       pide el número, lo guarda en el CRM (DiagnosticoContacto, slug enero27) y abre el
-       WhatsApp de ManyChat. Debajo monta los 19 testimonios en video. -->
+  <!--
+    4-dic-2026 (pedido del usuario: máximo CRO, sobre todo en el celular): SIN pedir el número.
+    Un solo botón, repetido arriba, en la barra fija de abajo y al cierre, que abre el WhatsApp
+    de ManyChat directo. Los botones son enlaces reales a wa.me con el número de Anthoni en el
+    HTML (funcionan aunque falle el JavaScript); `assets/enero27/enero27.js` los cambia al de
+    Veronika si el enlace trae el marcador VA. El clic lo mide GA4 solo (clic saliente de la
+    medición mejorada: `linkUrl` dice a qué WhatsApp fue y `linkId` qué botón). Los testimonios
+    usan los estilos de planes.css, pero ya no planes.js (era el que pedía el número).
+  -->
   <link rel="stylesheet" href="/assets/vsl/vsl.css?v=20261116" />
-  <link rel="stylesheet" href="/assets/planes/planes.css?v=20261118" />
+  <!-- planes.css sólo da estilo a los testimonios, que están lejos del primer pantallazo: no frena la carga. -->
+  <link rel="preload" href="/assets/planes/planes.css?v=20261118" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/assets/planes/planes.css?v=20261118" /></noscript>
   <style>
   @font-face{font-family:"Stack Sans Headline";font-style:normal;font-weight:200 700;font-display:swap;src:url("/assets/fonts/stack-sans-headline-normal-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
   @font-face{font-family:"Stack Sans Headline";font-style:normal;font-weight:200 700;font-display:swap;src:url("/assets/fonts/stack-sans-headline-normal-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -87,30 +96,27 @@
   <style>
     :root {
       --ink: #16181A;
-      --ink-soft: #575F67;
+      --ink-soft: #4F575F;
       --muted: #636A71;
-      --rule: #DDE1E5;
       --rust: #9E5738;
       --yellow: #F5C518;
-      --paper: #FFFFFF;
+      --wa: #25D366;
+      --wa-ink: #072E17;
       --surface: #F2F3F5;
-      --neu-dark: rgba(32, 41, 52, 0.15);
       --neu-dark-soft: rgba(32, 41, 52, 0.10);
       --neu-light: #FFFFFF;
-      --radius-plate: 26px;
       --radius-soft: 16px;
-      --gutter: clamp(14px, 4vw, 28px);
+      --gutter: clamp(16px, 4.5vw, 28px);
       --serif: "Stack Sans Headline", -apple-system, "Helvetica Neue", sans-serif;
       --sans: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, monospace;
-      --body: var(--sans);
-      --mark-strong: var(--yellow);
+      --barra: 0px;
     }
 
     em, i { font-style: normal; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-    html.agenda-abierta, html.agenda-abierta body { overflow: hidden; }
+    html.tr4p-bloqueo, html.tr4p-bloqueo body { overflow: hidden; }
 
     body {
       min-height: 100dvh;
@@ -120,25 +126,22 @@
       font-family: var(--sans);
       font-size: 17px;
       line-height: 1.55;
-      text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    a, button { touch-action: manipulation; }
-    button, input, textarea { font: inherit; color: inherit; }
-    a:focus-visible, button:focus-visible, .control:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+    a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 
     .page {
       width: min(100%, 980px);
       margin: 0 auto;
-      padding: calc(22px + env(safe-area-inset-top)) var(--gutter) calc(40px + env(safe-area-inset-bottom));
+      /* Lugar para la barra fija del celular: nunca tapa el pie. */
+      padding: calc(18px + env(safe-area-inset-top)) var(--gutter) calc(40px + var(--barra) + env(safe-area-inset-bottom));
     }
 
     .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
       color: var(--rust);
       font-family: var(--mono);
       font-size: 11px;
@@ -147,115 +150,229 @@
       text-transform: uppercase;
     }
 
-    /* ── Encabezado ────────────────────────────────────── */
-    .hero { max-width: 720px; margin: 0 auto; text-align: center; }
-    .hero > .kicker { display: flex; justify-content: center; }
+    /* ── El botón: uno solo, el de WhatsApp ───────────── */
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: var(--wa);
+      color: var(--wa-ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      box-shadow: 0 12px 26px -8px rgba(18, 140, 74, 0.55), 0 3px 8px rgba(0, 0, 0, 0.10);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta svg { width: 24px; height: 24px; flex: 0 0 auto; }
+    .cta:active { transform: scale(0.98); box-shadow: 0 6px 14px -6px rgba(18, 140, 74, 0.55); }
+    @media (hover: hover) { .cta:hover { transform: translateY(-1px); } }
+    .cta-pie {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 14px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .cta-pie span { display: inline-flex; align-items: center; gap: 6px; }
+    .cta-pie span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--wa); }
 
-    .sello {
+    /* ── Arriba: todo lo necesario para decidir, en la primera pantalla del celular ── */
+    .hero { max-width: 640px; margin: 0 auto; text-align: center; }
+    .fecha {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-top: 18px;
-      padding: 8px 14px;
-      border: 2px solid var(--ink);
+      padding: 7px 14px;
       border-radius: 999px;
-      color: var(--ink);
+      background: var(--ink);
+      color: #F5F1E5;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      transform: rotate(-2deg);
     }
-    .sello::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--rust); }
-
+    .fecha::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
     .hero h1 {
-      margin-top: 18px;
+      margin-top: 16px;
       font-family: var(--serif);
-      font-size: clamp(32px, 7.4vw, 56px);
+      font-size: clamp(31px, 8.4vw, 54px);
       font-weight: 600;
-      line-height: 1.04;
+      line-height: 1.05;
       letter-spacing: -0.02em;
       text-wrap: balance;
     }
     .hero h1 em { color: var(--rust); }
-
     .hero .dek {
-      max-width: 560px;
-      margin: 16px auto 0;
+      max-width: 520px;
+      margin: 14px auto 0;
       color: var(--ink-soft);
       font-size: clamp(16px, 2.2vw, 18px);
+      line-height: 1.5;
       text-wrap: pretty;
     }
+    .hero .cta { max-width: 440px; margin: 22px auto 0; }
+
+    /* Caras de los testimonios: prueba social antes del primer desliz. */
+    .caras {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+    .caras-play { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: var(--ink); }
+    .caras-play svg { width: 12px; height: 12px; margin-left: 2px; fill: var(--yellow); }
+    .caras b { color: var(--ink); font-weight: 500; }
+    .caras u { text-decoration-color: rgba(158, 87, 56, 0.5); text-underline-offset: 3px; }
 
     /* ── Video de testimonios (el del inicio de tr4iner.com) ── */
     .video-testimonios {
+      aspect-ratio: 16 / 9;
       max-width: 760px;
-      margin: clamp(26px, 5vw, 40px) auto 0;
+      margin: 26px auto 0;
       overflow: hidden;
       border-radius: var(--radius-soft);
       background: #000;
       box-shadow: 8px 8px 18px var(--neu-dark-soft), -8px -8px 18px var(--neu-light);
     }
-    .video-nota { margin-top: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+    .video-nota { margin-top: 10px; color: var(--muted); font-size: 13px; text-align: center; }
 
-    /* La tarjeta del WhatsApp y los testimonios (planes.js). */
-    .lista { margin-top: clamp(40px, 8vw, 72px); scroll-margin-top: 16px; }
-    .lista-head { max-width: 620px; margin: 0 auto clamp(22px, 4vw, 32px); text-align: center; }
-    .lista-head h2, .incluye h2 {
-      margin-top: 10px;
+    .bloque { max-width: 640px; margin: clamp(48px, 10vw, 80px) auto 0; }
+    .bloque-head { text-align: center; }
+    .bloque h2 {
+      margin-top: 8px;
       font-family: var(--serif);
-      font-size: clamp(26px, 5vw, 38px);
+      font-size: clamp(25px, 6.4vw, 36px);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.015em;
       text-wrap: balance;
     }
-    .lista-head h2 em, .incluye h2 em { color: var(--rust); }
+    .bloque h2 em { color: var(--rust); }
 
-    /* ── Qué incluye ───────────────────────────────────── */
-    .incluye { max-width: 780px; margin: clamp(56px, 10vw, 96px) auto 0; }
-    .incluye-head { text-align: center; }
-    .incluye ul {
+    /* ── Cómo funciona: dos pasos ───────────────────────── */
+    .pasos { display: grid; gap: 12px; margin-top: 22px; list-style: none; }
+    .pasos li {
       display: grid;
-      gap: 14px;
-      margin-top: clamp(22px, 4vw, 32px);
-      list-style: none;
-    }
-    .incluye li {
-      display: grid;
-      grid-template-columns: 30px 1fr;
+      grid-template-columns: 34px 1fr;
       gap: 14px;
       align-items: start;
-      padding: 18px 20px;
+      padding: 16px 18px;
       border-radius: var(--radius-soft);
       background: var(--surface);
       box-shadow: 8px 8px 18px var(--neu-dark-soft), -8px -8px 18px var(--neu-light);
       color: var(--ink-soft);
       font-size: 15.5px;
-      line-height: 1.5;
+      line-height: 1.45;
     }
-    .incluye li strong { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 500; }
-    .incluye li svg { width: 30px; height: 30px; }
-
-    .cierre { font-family: "Stack Sans Headline", system-ui, sans-serif; margin: clamp(28px, 5vw, 40px) auto 0; max-width: 30ch; text-align: center; font-size: clamp(18px, 2.6vw, 22px); font-weight: 700; line-height: 1.35; }
-    .cierre + .otra-vez { margin-top: 16px; }
-    .otra-vez { margin-top: clamp(28px, 5vw, 40px); text-align: center; }
-    .otra-vez a {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 15px 24px;
-      border-radius: 999px;
+    .pasos .n {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
       background: var(--yellow);
       color: var(--ink);
-      font-weight: 500;
-      text-decoration: none;
-      box-shadow: 0 8px 20px rgba(158, 87, 56, 0.18);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
     }
+    .pasos strong { display: block; color: var(--ink); font-weight: 500; }
+
+    /* ── Qué incluye: lista corta, de un vistazo ──────────── */
+    .incluye { display: grid; gap: 0; margin-top: 18px; list-style: none; }
+    .incluye li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 12px;
+      padding: 13px 2px;
+      border-bottom: 1px solid #DDE1E5;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .incluye li:last-child { border-bottom: 0; }
+    .incluye svg { width: 24px; height: 24px; margin-top: 1px; }
+    .incluye strong { display: block; color: var(--ink); font-weight: 500; }
+
+    /* Los testimonios en video (estilos de planes.css, tema neu). */
+    .tr4p .casos { margin-top: clamp(48px, 10vw, 80px); scroll-margin-top: 12px; }
+
+    /* ── Cierre ─────────────────────────────────────────── */
+    .cierre { max-width: 520px; margin: clamp(48px, 10vw, 80px) auto 0; text-align: center; }
+    .cierre h2 {
+      font-family: var(--serif);
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+    .cierre p { margin-top: 10px; color: var(--ink-soft); font-size: 16px; }
+    .cierre .cta { max-width: 440px; margin: 22px auto 0; }
+
+    /* ── Barra fija del celular ─────────────────────────── */
+    .barra {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+      background: var(--surface, #F2F3F5);
+      box-shadow: 0 -8px 24px rgba(32, 41, 52, 0.10);
+      transform: translateY(110%);
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .barra.visible { transform: none; }
+    html.tr4p-bloqueo .barra { transform: translateY(110%); }
+    /* ── Preguntas frecuentes (cerradas: casi no alargan la página) ── */
+    .faq { max-width: 640px; margin: clamp(40px, 8vw, 64px) auto 0; }
+    .faq details {
+      margin-top: 10px;
+      padding: 0 18px;
+      border-radius: var(--radius-soft);
+      background: var(--surface, #F2F3F5);
+      box-shadow: 5px 5px 12px var(--neu-dark-soft), -5px -5px 12px var(--neu-light);
+    }
+    .faq summary {
+      display: flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--muted); font-size: 22px; font-weight: 400; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq details p { margin: 0 0 16px; color: var(--muted); }
+
+    /* Botón dentro del visor de testimonios: el momento de más ganas. */
+    .tr4p .visor-cta { margin-top: 12px; min-height: 52px; font-size: 16px; }
+    .tr4p-capas .visor-caja { width: min(100%, calc((100dvh - 190px) * 9 / 16), 420px); }
+    .tr4p-capas .visor { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+    .barra .cta { min-height: 54px; max-width: 440px; margin: 0 auto; font-size: 16.5px; }
 
     /* ── Pie ───────────────────────────────────────────── */
-    .trust { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: clamp(56px, 10vw, 88px); }
+    .trust { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: clamp(48px, 10vw, 80px); }
     .trust-avatar { width: 46px; height: 46px; flex: 0 0 auto; overflow: hidden; border-radius: 50%; box-shadow: 5px 5px 12px var(--neu-dark-soft), -5px -5px 12px var(--neu-light); }
     .trust-avatar img { display: block; width: 46px; height: 46px; object-fit: cover; }
     .trust-label { margin-bottom: 3px; color: var(--muted); font-family: var(--mono); font-size: 9.5px; line-height: 1.25; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -263,18 +380,18 @@
     .trust-name .sub { color: var(--muted); font-weight: 400; }
     .fine-print { margin-top: 30px; color: var(--muted); font-family: var(--mono); font-size: 9.5px; line-height: 1.8; letter-spacing: 0.1em; text-align: center; text-transform: uppercase; }
     .fine-print a { color: var(--muted); text-decoration: none; }
-    .fine-print a:hover { color: var(--ink); }
     .fine-print .divider { margin: 0 8px; }
 
     @media (min-width: 760px) {
-      .page { padding-top: calc(clamp(32px, 5vw, 60px) + env(safe-area-inset-top)); }
-      .incluye ul { grid-template-columns: 1fr 1fr; }
-      .incluye li:last-child { grid-column: 1 / -1; }
+      .page { padding-top: calc(clamp(32px, 5vw, 56px) + env(safe-area-inset-top)); }
+      .pasos { grid-template-columns: 1fr 1fr; }
+      .incluye { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+      .incluye li:nth-last-child(2) { border-bottom: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -283,62 +400,85 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T88G63P" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=841122323338135&amp;ev=PageView&amp;noscript=1"></noscript>
 
+  <!-- El ícono de WhatsApp, una vez: los tres botones lo usan. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.47 9.47 0 0 1-4.83-1.32l-.35-.21-3.59.94.96-3.5-.23-.36A9.45 9.45 0 0 1 2.55 12C2.55 6.77 6.81 2.5 12.06 2.5a9.43 9.43 0 0 1 6.71 2.79A9.43 9.43 0 0 1 21.55 12c0 5.24-4.26 9.5-9.5 9.5m8.09-17.59A11.36 11.36 0 0 0 12.05.55C5.75.55.61 5.68.61 12c0 2.02.53 3.99 1.53 5.72L.5 23.65l6.07-1.59a11.4 11.4 0 0 0 5.47 1.39h.01c6.3 0 11.44-5.13 11.44-11.45 0-3.06-1.19-5.93-3.35-8.09"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#F5C518"/><path d="M7 12.4l3.2 3.2 6.6-7.2" fill="none" stroke="#16181A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
   <main class="page">
     <header class="hero">
-      <p class="kicker">TR4INER · Cierre de año</p>
-      <p class="sello">Abrimos el 4 de enero</p>
+      <p class="fecha">Nuevo grupo online · 4 de enero</p>
       <h1>Que el 2027 sea el año en que <em>finalmente transformes tu cuerpo.</em></h1>
-      <p class="dek">El 4 de enero abrimos el nuevo grupo de TR4INER: entrenamiento, alimentación y seguimiento con asesoría profesional, hechos para tu vida. Cierra este año con una decisión y empieza el próximo acompañado.</p>
+      <p class="dek">Asesoría online con un entrenador y una nutricionista: entrenamiento, alimentación y seguimiento hechos para tu vida, estés donde estés.</p>
 
-      <!-- El mismo video del inicio de tr4iner.com. Sin autoplay, como allá: carga sólo la portada. -->
+      <!-- Enlace real: abre el WhatsApp aunque el JavaScript no cargue. -->
+      <a class="cta" id="cta-hero" data-wa href="https://wa.me/17439014239?text=Hola%2C%20quiero%20mi%20cupo%20para%20el%204%20de%20enero" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-wa"/></svg>Quiero mi cupo
+      </a>
+      <p class="cta-pie"><span>Tu mensaje ya va escrito</span><span>Solo toca enviar</span></p>
+
+      <!-- Prueba social antes del primer desliz: lleva a los 19 testimonios en video. -->
+      <a class="caras" href="#casos">
+        <span class="caras-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg></span>
+        <span><b>19 clientes</b> cuentan su cambio · <u>Ver videos</u></span>
+      </a>
+
+      <!-- El mismo video del inicio de tr4iner.com. Sin autoplay: carga sólo la portada. -->
       <div class="video-testimonios">
         <div data-tr4vsl="wp-inicio" data-tr4vsl-autoplay="no" style="width: 100%;"></div>
       </div>
       <p class="video-nota">Escucha a quienes ya dieron el paso.</p>
     </header>
 
-    <section class="lista" id="lista" aria-labelledby="lista-title">
-      <div class="lista-head">
-        <p class="kicker">Grupo del 4 de enero</p>
-        <h2 id="lista-title">Tu nuevo año empieza con <em>un mensaje.</em></h2>
+    <section class="bloque" aria-labelledby="pasos-title">
+      <div class="bloque-head">
+        <p class="kicker">Cómo empiezas</p>
+        <h2 id="pasos-title">Dos pasos y <em>arrancas el 4 de enero.</em></h2>
       </div>
-      <!-- data-cabecera="no": el título lo pone la página. Los textos de la tarjeta cambian
-           con los atributos data-* (ver el encabezado de planes.js); la lógica es la misma de
-           las páginas de planes, incluido el WhatsApp de Veronika para el tráfico VA. -->
-      <div class="tr4p" id="planes"
-        data-modo="whatsapp"
-        data-fit4="no" data-funnel="AN" data-slug="enero27" data-ruta="/enero27"
-        data-tema="neu" data-testimonios="todos" data-cabecera="no"
-        data-mensaje="Hola, quiero mi cupo para el 4 de enero"
-        data-boton="Quiero empezar el 4 de enero"
-        data-etiqueta="Grupo del 4 de enero por WhatsApp"
-        data-privacidad="Tu número sólo lo usa el equipo de TR4INER para escribirte sobre el grupo del 4 de enero."
-        data-pasos='[["Dejas tu WhatsApp","para poder ayudarte mejor."],["Contactas a nuestro equipo","para evaluar tu caso, definir cómo vamos a ayudarte y reservar tu cupo para el 4 de enero."]]'></div>
+      <ol class="pasos">
+        <li><span class="n" aria-hidden="true">1</span><span><strong>Toca el botón y envía el mensaje</strong>Se abre WhatsApp con el texto listo. Sin formularios.</span></li>
+        <li><span class="n" aria-hidden="true">2</span><span><strong>Evaluamos tu caso contigo</strong>Definimos cómo vamos a ayudarte y reservas tu cupo para el 4 de enero.</span></li>
+      </ol>
     </section>
 
-    <section class="incluye" aria-labelledby="incluye-title">
-      <div class="incluye-head">
+    <section class="bloque" aria-labelledby="incluye-title">
+      <div class="bloque-head">
         <p class="kicker">Asesoría profesional</p>
         <h2 id="incluye-title">Todo un equipo <em>a tu lado.</em></h2>
       </div>
-      <ul>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>Un entrenador y una nutricionista para tu caso</strong>Entrenadores certificados por la IFBB y nutricionistas colegiadas arman tu plan y lo ajustan contigo.</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>Seguimiento por chat y videollamada</strong>Con tu entrenador y tu nutricionista, para resolver tus dudas en cada etapa.</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>Entrenamiento hecho para tu caso</strong>Tu tiempo, tus días libres, en gimnasio o en casa.</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>Alimentación con las comidas que te gustan</strong>Según tus calorías. Sin dietas extremas ni platos aparte.</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>Evaluación inicial y chequeo mensual</strong>Para ver tu progreso y ajustar lo que haga falta.</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>App TR4INER, exclusiva para clientes</strong>Tu entrenamiento a mano, con cada ejercicio explicado en video.</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C518"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#16181A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>Una comunidad</strong>De personas con tu mismo objetivo.</span></li>
+      <ul class="incluye">
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>Un entrenador y una nutricionista para tu caso</strong>Entrenadores certificados por la IFBB y nutricionistas colegiadas arman tu plan y lo ajustan contigo.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>Seguimiento por chat y videollamada</strong>Con tu entrenador y tu nutricionista, en cada etapa.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>Entrenamiento hecho para tu caso</strong>Tu tiempo, tus días libres, en gimnasio o en casa.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>Alimentación con las comidas que te gustan</strong>Según tus calorías. Sin dietas extremas ni platos aparte.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>Evaluación inicial y chequeo mensual</strong>Para ver tu progreso y ajustar lo que haga falta.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>App TR4INER, exclusiva para clientes</strong>Tu entrenamiento a mano, con cada ejercicio explicado en video.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span><strong>Una comunidad</strong>De personas con tu mismo objetivo.</span></li>
       </ul>
-      <p class="cierre">No hace falta esperar el momento perfecto. Hace falta decidir. Del resto te acompañamos nosotros.</p>
-      <p class="otra-vez"><a href="#lista" id="volver-lista">Quiero empezar el 4 de enero</a></p>
+    </section>
+
+    <!-- Los 19 testimonios en video: los arma enero27.js con el marcado y los estilos de planes. -->
+    <div class="tr4p" data-tema="neu" id="testimonios"></div>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <div class="bloque-head">
+        <p class="kicker">Preguntas frecuentes</p>
+        <h2 id="faq-title">Antes de <em>escribirnos.</em></h2>
+      </div>
+      <details><summary>¿Cuánto cuesta?</summary><p>Depende del plan que elijas para tu caso. Escríbenos y te contamos las opciones por WhatsApp.</p></details>
+      <details><summary>¿Sirve si nunca entrené?</summary><p>Sí. Tu plan parte de donde estás hoy: Alejandro nunca había entrenado y Guadalupe empezó desde cero.</p></details>
+      <details><summary>¿Puedo hacerlo desde casa?</summary><p>Sí, en casa o en gimnasio, según tu tiempo y tus días libres.</p></details>
+      <details><summary>¿Funciona desde mi país?</summary><p>Sí, todo es online: chat, videollamada y la app. En los videos hay clientes de Perú, Chile, México y EE. UU.</p></details>
+    </section>
+
+    <section class="cierre" aria-labelledby="cierre-title">
+      <h2 id="cierre-title">No hace falta esperar el momento perfecto. <em>Hace falta decidir.</em></h2>
+      <p>Del resto te acompañamos nosotros.</p>
+      <a class="cta" id="cta-final" data-wa href="https://wa.me/17439014239?text=Hola%2C%20quiero%20mi%20cupo%20para%20el%204%20de%20enero" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-wa"/></svg>Quiero mi cupo
+      </a>
+      <p class="cta-pie"><span>Tu mensaje ya va escrito</span><span>Solo toca enviar</span></p>
     </section>
 
     <footer>
@@ -361,38 +501,28 @@
 
   <script>
     /*
-      Lo que no hace falta durante la carga (GTM) espera al primer toque, desliz o tecla, o a
-      los 5 s del `load`. planes.js usa este mismo despertador si existe.
+      GTM se carga apenas el navegador queda libre (como mucho 1 s después de armar la página) o
+      con el primer toque, desliz o tecla, lo que pase antes. En las demás páginas espera 5 s
+      después del `load`; acá casi todo el valor está en medir el toque al WhatsApp, y GA4 sólo
+      lo ve si GTM ya cargó.
     */
     (function () {
       var hecho = false;
-      var pendientes = [];
       var EVENTOS = ["pointerdown", "touchstart", "keydown", "scroll", "wheel", "mousemove"];
       function despertar() {
         if (hecho) return;
         hecho = true;
         EVENTOS.forEach(function (evento) { window.removeEventListener(evento, despertar, { passive: true }); });
         if (window.TR4_CARGAR_GTM) window.TR4_CARGAR_GTM();
-        pendientes.splice(0).forEach(function (fn) { fn(); });
       }
-      window.TR4_AL_DESPERTAR = function (fn) { if (hecho) fn(); else pendientes.push(fn); };
       EVENTOS.forEach(function (evento) { window.addEventListener(evento, despertar, { passive: true }); });
-      if (document.readyState === "complete") setTimeout(despertar, 5000);
-      else window.addEventListener("load", function () { setTimeout(despertar, 5000); }, { once: true });
+      var libre = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1); };
+      libre(despertar, { timeout: 1000 });
     })();
-
-    // El segundo botón lleva a la tarjeta y deja el cursor en el número.
-    document.getElementById("volver-lista").addEventListener("click", function () {
-      window.dataLayer.push({ event: "enero27_volver_lista_click" });
-      setTimeout(function () {
-        var campo = document.getElementById("diag-numero");
-        if (campo && !campo.closest("[hidden]")) campo.focus({ preventScroll: true });
-      }, 450);
-    });
   </script>
 
   <script src="/attribution.js"></script>
   <script src="/assets/vsl/vsl.js?v=20261116" defer></script>
-  <script src="/assets/planes/planes.js?v=20261203" defer></script>
+  <script src="/assets/enero27/enero27.js?v=20261204" defer></script>
 </body>
 </html>
