@@ -1,13 +1,13 @@
 # Bitácora de Cambios — TR4INER Funnels
 
-## 2026-12-04 — /enero27 sin pedir el número: un botón directo a WhatsApp (sin publicar)
+## 2026-12-04 — /enero27 sin pedir el número: un botón directo a WhatsApp (publicada)
 
 **Qué:** la página deja de pedir el WhatsApp. Un solo botón «Quiero mi cupo» (arriba, barra fija en el celular, dentro del visor de testimonios y al cierre) abre WhatsApp con «Hola, quiero mi cupo para el 4 de enero». Hero con «online» y «estés donde estés», microcopy «Tu mensaje ya va escrito · Solo toca enviar», 4 preguntas frecuentes, video con alto reservado, `planes.css` sin bloquear, barra sin `backdrop-filter`, GTM apenas el navegador queda libre.
 **Por qué:** pedido del usuario: máximo CRO, sobre todo en el celular. El formulario del número era un paso de más.
 **Decisiones:** se mide con el clic saliente de GA4 (`linkUrl`/`linkId`), sin evento propio (GTM no reenvía eventos del dataLayer). Se pierde el seguimiento por persona (escribió/compró), que dependía del número. Revisión independiente (CRO, código, rendimiento) con verificación adversaria: se aplicaron 12 de 15 hallazgos; quedaron afuera el número visible de respaldo, un script en línea para el lado VA antes del `defer` y el bucle de cuadros de `vsl.js` (archivo compartido).
 **Archivos:** `enero27/index.html`, `assets/enero27/enero27.js` (nuevo), `AGENTS.md`.
 **Verificación:** local en 375×812: los cuatro botones van a Anthoni o, con `utm_source=Instagram-VA`, a Veronika; el evento del visor sale con `cta-visor` y cierra el video; sin desborde horizontal; 19 testimonios y 4 preguntas. El video de R2 no carga en local (bloquea el referer), igual que antes.
-**Pendientes:** publicar (después del CRM); confirmar que ManyChat responde al mensaje.
+**Pendientes:** confirmar que ManyChat responde al mensaje. Publicada el 4-dic después del CRM; verificada en producción (celular, enlace VA: los cuatro botones a Veronika, 19 testimonios, video y GTM cargan).
 
 ## 2026-12-03 — /enero27: cierre de año y grupo del 4 de enero por WhatsApp (publicada)
 
