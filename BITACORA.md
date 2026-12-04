@@ -1,5 +1,14 @@
 # Bitácora de Cambios — TR4INER Funnels
 
+## 2026-12-05 — /enero27 redirige directo a WhatsApp (sin publicar)
+
+**Qué:** el middleware atiende `/enero27`: 302 a `wa.me/17439014239` con «Hola, quiero mi cupo para el 4 de enero» y, sin hacer esperar, avisa al CRM el `video`, las UTMs, el referrer y una cookie `tr4_wa_id` (`lib/enlace-whatsapp.ts`).
+**Por qué:** pedido del usuario: más directo; el enlace `/enero27?video=R4Dneg4yk5U` mide cuántos vienen de ese video en el CRM (`/admin/videos`, columna «WhatsApp directo»).
+**Decisiones:** sólo producción avisa al CRM; la página queda en el repo pero tapada. Siempre al WhatsApp de Anthoni. Se mide un toque por navegador, no un lead con teléfono.
+**Archivos:** `middleware.ts`, `lib/enlace-whatsapp.ts` (nuevo), `AGENTS.md`.
+**Verificación:** prueba local de la función: 302 al WhatsApp, cookie nueva sólo la primera vez, aviso al CRM con video y UTMs.
+**Pendientes:** publicar después de la migración y del CRM.
+
 ## 2026-12-04 — /enero27 sin pedir el número: un botón directo a WhatsApp (publicada)
 
 **Qué:** la página deja de pedir el WhatsApp. Un solo botón «Quiero mi cupo» (arriba, barra fija en el celular, dentro del visor de testimonios y al cierre) abre WhatsApp con «Hola, quiero mi cupo para el 4 de enero». Hero con «online» y «estés donde estés», microcopy «Tu mensaje ya va escrito · Solo toca enviar», 4 preguntas frecuentes, video con alto reservado, `planes.css` sin bloquear, barra sin `backdrop-filter`, GTM apenas el navegador queda libre.

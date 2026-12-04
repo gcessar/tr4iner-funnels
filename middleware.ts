@@ -1,6 +1,7 @@
 import { next, rewrite } from "@vercel/edge";
 import { isPreview, teamPreviewEnabled, previewConfigured, verifyTeamCookie } from "./lib/genesis-team";
 import { vaAFit4, destinoFit4 } from "./lib/paises-fit4";
+import { ENLACES, redirigirAWhatsapp } from "./lib/enlace-whatsapp";
 
 // Hoy corre un solo test: el de formulario en /medicos. El de hero de
 // /casos-de-estudio (`ce_hero_202609`) cerró el 29-sep en empate y su ruta salió
@@ -21,7 +22,7 @@ const CASOS_CON_PLANES = [
 ];
 export const config = {
   matcher: [
-    "/medicos", "/medicos/", "/biblioteca/:path*", "/api/genesis/:path*", "/r/:path*",
+    "/medicos", "/medicos/", "/enero27", "/enero27/", "/biblioteca/:path*", "/api/genesis/:path*", "/r/:path*",
     "/empezar", "/empezar/", "/empezar-va", "/empezar-va/",
     "/testimonio-flor", "/testimonio-flor-va", "/testimonio-dashiel",
     "/testimonio-andrea", "/testimonio-andrea/", "/testimonio-christian", "/testimonio-christian/",
@@ -177,10 +178,13 @@ function marcaEnCasos(req: Request, url: URL, cookie: string) {
   return res;
 }
 
-export default async function middleware(req: Request) {
+export default async function middleware(req: Request, contexto?: { waitUntil?: (p: Promise<unknown>) => void }) {
   const url = new URL(req.url);
   const cookie = req.headers.get("cookie") ?? "";
   const pagina = url.pathname.replace(/\/+$/, "") || "/";
+
+  // Desde el 4-dic-2026 /enero27 manda directo a WhatsApp (lib/enlace-whatsapp.ts).
+  if (ENLACES[pagina]) return redirigirAWhatsapp(req, url, pagina, contexto);
 
   if (PAGINAS_EMPEZAR.includes(pagina)) return desvioEmpezar(req, url);
   if (CASOS_CON_PLANES.includes(pagina)) return marcaEnCasos(req, url, cookie);
