@@ -1,13 +1,13 @@
 # Bitácora de Cambios — TR4INER Funnels
 
-## 2026-12-05 — Ruta: reserva del grupo del 4 de enero en 8 puntos (sin publicar)
+## 2026-12-05 — Ruta: reserva del grupo del 4 de enero en 8 puntos (publicado)
 
 **Qué:** `biblioteca/reserva.js` reemplaza al banner Black (archivo borrado): barra arriba de la Ruta y del test de macros, y registro de vistas y clics (`api/genesis/reserva`, proxy nuevo). En la Ruta: tarjeta del siguiente paso a quien terminó, aviso en las fechas de corte, llamado de las lecciones que iban a `/empezar`, pasos bloqueados por fecha, rutina terminada y resultado del test. Chat: saludo, línea «Quiero mi cupo para el 4 de enero.» en el WhatsApp y oferta vigente real (`GRUPO_ENERO`).
 **Por qué:** pedido del usuario sobre la propuesta «Reserva 4 de enero en la Ruta» (5-dic).
 **Decisiones:** destino `/enero27` (redirige al WhatsApp de Tr4iner); textos, fechas y enlaces los manda el CRM (`member.reserva`); oculto a quien compró; sin precios ni «gratis».
 **Archivos:** `biblioteca/reserva.js` (nuevo), `biblioteca/videos/index.html`, `biblioteca/videos/rutina.js`, `biblioteca/plan/index.html`, `biblioteca/assets/ruta-chat.js`, `lib/ruta-chat.js`, `api/genesis/reserva/index.js` (nuevo), `tests/reserva-enero.test.cjs` (nuevo), `AGENTS.md`; se borró `biblioteca/black-banner.js`.
 **Verificación:** `node --test tests/*.test.cjs` 132/132. Local con el simulador del CRM y el catálogo real (celular): barra, aviso del 15-dic, llamado de lección, saludo del chat, bloque del test y vistas registradas. No verificado: «Sesión completada» y la tarjeta del siguiente paso (el simulador no guarda la rutina ni completa la Ruta).
-**Pendientes:** publicar después del CRM (sin el CRM nuevo no hay `member.reserva` y no se muestra nada; el banner Black ya no se carga).
+**Publicado (5-dic):** después del CRM (PR #79), con el PR #16. `biblioteca/reserva.js` 200, `black-banner.js` 404, `videos/` y `plan/` cargan `reserva.js?v=20261206`, proxy `api/genesis/reserva` 401 sin sesión. Se ve desde el 6-dic 00:00 de Lima.
 
 ## 2026-12-05 — /enero27 redirige directo a WhatsApp (sin publicar)
 
