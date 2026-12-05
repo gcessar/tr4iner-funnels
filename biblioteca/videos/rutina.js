@@ -374,6 +374,15 @@
     if (hechos === total) {
       html += '<div class="rt-finish"><strong>Sesión completada.</strong><p>Tu avance queda guardado. Cuando vuelvas a entrenar este día, empieza de nuevo.</p>' +
         '<button type="button" class="rt-link" data-reset>Empezar de nuevo este día</button></div>';
+      // Reserva del grupo del 4 de enero (6-dic-2026): la manda el CRM en la sesión y la deja
+      // biblioteca/reserva.js en window.TR4_RESERVA; null = fuera de fecha o ya compró.
+      var rv = window.TR4_RESERVA;
+      if (rv && rv.textos && rv.textos.rutina) {
+        html += '<div class="rt-finish rt-reserva"><strong>' + esc(rv.textos.rutina.titulo) + '</strong><p>' + esc(rv.textos.rutina.texto) + '</p>' +
+          '<a class="rt-link" href="' + esc(rv.enlaces.rutina) + '" target="_blank" rel="noopener" data-reserva-punto="rutina">' + esc(rv.textos.rutina.boton) + ' →</a></div>';
+        (window.TR4ReservaCola = window.TR4ReservaCola || []).push(['vista', 'rutina']);
+        if (window.TR4Reserva) window.TR4Reserva.vaciar();
+      }
     }
     $('routine-body').innerHTML = html;
     $('routine-head-label').textContent = 'Tu rutina · ' + st.member.frequency + ' días por semana';

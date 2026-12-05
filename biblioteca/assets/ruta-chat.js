@@ -411,7 +411,7 @@
     cta.addEventListener('click', function () {
       if (esFit4) track('chat_fit4_click', {});
       else if (t.destino === 'calendly') track('chat_calendario_click', {});
-      else if (esWhatsApp) track('chat_whatsapp_click', {});
+      else if (esWhatsApp) { track('chat_whatsapp_click', {}); if (typeof opts.alAbrirWhatsapp === 'function') opts.alAbrirWhatsapp(); }
       else track('chat_pago_click', { escalon: t.escalon, destino: t.destino, precio: t.precio });
     });
     hijos.push(cta);
@@ -753,7 +753,10 @@
   function saludar() {
     var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var c = ui.fab.classList;
-    ui.saludoTexto.textContent = 'Hola' + (opts.nombre ? ', ' + opts.nombre : '') + ' 👋 Si necesitas ayuda con tu plan, escríbenos aquí.';
+    // `opts.saludo` (reserva del 4 de enero, 6-dic-2026): texto del CRM con `{nombre}`.
+    ui.saludoTexto.textContent = opts.saludo
+      ? String(opts.saludo).replace('{nombre}', opts.nombre ? ', ' + opts.nombre : '')
+      : 'Hola' + (opts.nombre ? ', ' + opts.nombre : '') + ' 👋 Si necesitas ayuda con tu plan, escríbenos aquí.';
     scrollAlSaludar = window.scrollY;
     marcarSaludo();
     c.add('teaser-on');
