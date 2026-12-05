@@ -141,7 +141,8 @@ test('el contexto no trae montos ni el mercado, y sí los 3 meses como mínimo; 
     assert.match(ctx, /3 meses como mínimo; ninguno es mensual\. Se puede empezar en partes/);
     assert.match(ctx, /Desde el chat no se agendan videollamadas/);
     assert.doesNotMatch(ctx, /30 a 40 minutos/);
-    assert.match(ctx, /OFERTA VIGENTE: ninguna/);
+    // Del 5-dic al 4-ene la única oferta real es el grupo del 4 de enero (sin montos); fuera de eso, ninguna.
+    assert.match(ctx, ruta.grupoEneroActivo() ? /OFERTA VIGENTE: El lunes 4 de enero de 2027/ : /OFERTA VIGENTE: ninguna/);
   }
 });
 

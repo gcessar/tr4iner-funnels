@@ -1,4 +1,4 @@
-/* Reserva del grupo del 4 de enero en la Ruta (6-dic-2026 al 4-ene-2027). Reemplaza al banner Black.
+/* Reserva del grupo del 4 de enero en la Ruta (5-dic-2026 al 4-ene-2027). Reemplaza al banner Black.
    Se incluye con <script src="/biblioteca/reserva.js" defer></script> en videos/ y plan/.
    - TODO lo que se ve lo manda el CRM en la sesión (`member.reserva`, `src/lib/reserva-enero.ts`):
      textos de cada fase, el aviso de las fechas de corte, los textos de cada punto y su enlace.

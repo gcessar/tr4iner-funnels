@@ -4,9 +4,9 @@ const chat = require('../lib/ruta-chat.js');
 
 const lima = (dia, hora) => new Date(dia + 'T' + (hora || '12:00') + ':00-05:00');
 
-test('el grupo del 4 de enero vale del 6-dic al 4-ene de Lima', () => {
-  assert.equal(chat.grupoEneroActivo(lima('2026-12-05', '23:59')), false);
-  assert.equal(chat.grupoEneroActivo(lima('2026-12-06', '00:00')), true);
+test('el grupo del 4 de enero vale del 5-dic al 4-ene de Lima', () => {
+  assert.equal(chat.grupoEneroActivo(lima('2026-12-04', '23:59')), false);
+  assert.equal(chat.grupoEneroActivo(lima('2026-12-05', '00:00')), true);
   assert.equal(chat.grupoEneroActivo(lima('2027-01-04', '23:59')), true);
   assert.equal(chat.grupoEneroActivo(lima('2027-01-05', '00:00')), false);
 });
