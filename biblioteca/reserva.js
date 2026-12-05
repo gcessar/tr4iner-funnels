@@ -44,39 +44,40 @@
     cola.forEach(function (item) { registrar(item[0], item[1]); });
   }
 
+  // Prefijo `rsvb`: la página ya usa `.rv` para animar secciones (5-dic: la barra les pintaba el fondo).
   var css = '\
-.rv{position:sticky;top:0;z-index:120;background:#0d0b07;color:#FFFDF6;overflow:hidden;font-family:"Instrument Sans",-apple-system,sans-serif}\
-.rv::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(245,197,24,.22) 50%,transparent 70%);transform:translateX(-100%);animation:rv-brillo 4.5s ease-in-out infinite;pointer-events:none}\
-.rv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#F5C518;opacity:.85}\
-.rv-in{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;max-width:1120px;margin:0 auto;padding:7px 18px;min-height:42px}\
-.rv-tag{flex:none;display:flex;align-items:center;gap:7px;font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#F5C518}\
-.rv-dot{width:7px;height:7px;border-radius:50%;background:#F5C518;animation:rv-pulso 1.6s ease-out infinite}\
-.rv-msgs{position:relative;flex:1 1 auto;min-width:0;height:20px;max-width:560px}\
-.rv-msg{position:absolute;inset:0;display:flex;align-items:center;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);animation:rv-rota 9s infinite}\
-.rv-msg b{color:#F5C518;font-weight:700}\
-.rv-msg:nth-child(2){animation-delay:4.5s}\
-.rv-btn{flex:none;display:inline-flex;align-items:center;gap:6px;background:#F5C518;color:#16130E;font:700 13px/1 "Instrument Sans",sans-serif;padding:9px 15px;border-radius:999px;text-decoration:none;animation:rv-latido 2.4s ease-in-out infinite;transition:filter .2s}\
-.rv-btn:hover{filter:brightness(1.08)}\
-@keyframes rv-brillo{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}\
-@keyframes rv-pulso{0%{box-shadow:0 0 0 0 #F5C518}100%{box-shadow:0 0 0 9px transparent}}\
-@keyframes rv-latido{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}\
-@keyframes rv-rota{0%{opacity:0;transform:translateY(8px)}6%,44%{opacity:1;transform:none}50%,100%{opacity:0;transform:translateY(-8px)}}\
-@media(max-width:640px){.rv-in{gap:10px;padding:6px 12px;min-height:40px}.rv-tag span{display:none}.rv-msgs{height:32px}.rv-msg{font-size:12.5px;line-height:1.25;white-space:normal}.rv-btn{padding:8px 12px;font-size:12.5px}}\
-@media(prefers-reduced-motion:reduce){.rv::before,.rv-dot,.rv-btn{animation:none}.rv-msg{animation:none;opacity:0}.rv-msg:first-child{opacity:1;transform:none}}';
+.rsvb{position:sticky;top:0;z-index:120;background:#0d0b07;color:#FFFDF6;overflow:hidden;font-family:"Instrument Sans",-apple-system,sans-serif}\
+.rsvb::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(245,197,24,.22) 50%,transparent 70%);transform:translateX(-100%);animation:rsvb-brillo 4.5s ease-in-out infinite;pointer-events:none}\
+.rsvb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#F5C518;opacity:.85}\
+.rsvb-in{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;max-width:1120px;margin:0 auto;padding:7px 18px;min-height:42px}\
+.rsvb-tag{flex:none;display:flex;align-items:center;gap:7px;font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#F5C518}\
+.rsvb-dot{width:7px;height:7px;border-radius:50%;background:#F5C518;animation:rsvb-pulso 1.6s ease-out infinite}\
+.rsvb-msgs{position:relative;flex:1 1 auto;min-width:0;height:20px;max-width:560px}\
+.rsvb-msg{position:absolute;inset:0;display:flex;align-items:center;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);animation:rsvb-rota 9s infinite}\
+.rsvb-msg b{color:#F5C518;font-weight:700}\
+.rsvb-msg:nth-child(2){animation-delay:4.5s}\
+.rsvb-btn{flex:none;display:inline-flex;align-items:center;gap:6px;background:#F5C518;color:#16130E;font:700 13px/1 "Instrument Sans",sans-serif;padding:9px 15px;border-radius:999px;text-decoration:none;animation:rsvb-latido 2.4s ease-in-out infinite;transition:filter .2s}\
+.rsvb-btn:hover{filter:brightness(1.08)}\
+@keyframes rsvb-brillo{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}\
+@keyframes rsvb-pulso{0%{box-shadow:0 0 0 0 #F5C518}100%{box-shadow:0 0 0 9px transparent}}\
+@keyframes rsvb-latido{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}\
+@keyframes rsvb-rota{0%{opacity:0;transform:translateY(8px)}6%,44%{opacity:1;transform:none}50%,100%{opacity:0;transform:translateY(-8px)}}\
+@media(max-width:640px){.rsvb-in{gap:10px;padding:6px 12px;min-height:40px}.rsvb-tag span{display:none}.rsvb-msgs{height:32px}.rsvb-msg{font-size:12.5px;line-height:1.25;white-space:normal}.rsvb-btn{padding:8px 12px;font-size:12.5px}}\
+@media(prefers-reduced-motion:reduce){.rsvb::before,.rsvb-dot,.rsvb-btn{animation:none}.rsvb-msg{animation:none;opacity:0}.rsvb-msg:first-child{opacity:1;transform:none}}';
 
   function montarBarra(r) {
-    if (document.getElementById('rv-barra') || !r.barra) return;
+    if (document.getElementById('rsvb-barra') || !r.barra) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var el = document.createElement('div');
-    el.id = 'rv-barra'; el.className = 'rv'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Grupo del 4 de enero');
+    el.id = 'rsvb-barra'; el.className = 'rsvb'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Grupo del 4 de enero');
     el.innerHTML =
-      '<div class="rv-in">' +
-        '<div class="rv-tag"><i class="rv-dot"></i><span>Grupo de enero</span></div>' +
-        '<div class="rv-msgs">' +
-          '<div class="rv-msg"><b>' + esc(r.barra.gancho) + '</b></div>' +
-          '<div class="rv-msg">' + esc(r.barra.segunda) + '</div>' +
+      '<div class="rsvb-in">' +
+        '<div class="rsvb-tag"><i class="rsvb-dot"></i><span>Grupo de enero</span></div>' +
+        '<div class="rsvb-msgs">' +
+          '<div class="rsvb-msg"><b>' + esc(r.barra.gancho) + '</b></div>' +
+          '<div class="rsvb-msg">' + esc(r.barra.segunda) + '</div>' +
         '</div>' +
-        '<a class="rv-btn" href="' + esc(r.enlaces.barra) + '" target="_blank" rel="noopener" data-reserva-punto="barra">' + esc(r.barra.boton) + '</a>' +
+        '<a class="rsvb-btn" href="' + esc(r.enlaces.barra) + '" target="_blank" rel="noopener" data-reserva-punto="barra">' + esc(r.barra.boton) + '</a>' +
       '</div>';
     document.body.insertBefore(el, document.body.firstChild);
     registrar('vista', 'barra');
