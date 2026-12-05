@@ -405,6 +405,9 @@
     .aviso-copy strong { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; text-wrap: balance; }
     .aviso-copy small { display: -webkit-box; margin-top: 3px; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .aviso-go { flex: none; padding: 0 4px 0 2px; font-size: 17px; font-style: normal; }
+    /* Reserva del grupo del 4 de enero (6-dic-2026): enlaces y bloques de los puntos de la Ruta. */
+    .reserva-link { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .reserva-bloq { margin-top: 10px; }
     .aviso-pill { flex: none; padding: 7px 11px; border-radius: 999px; background: var(--ink); color: var(--card); font-size: 12px; font-weight: 700; white-space: nowrap; }
     .aviso-x { flex: none; width: 36px; height: 44px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 19px; line-height: 1; }
     .aviso-x:hover { color: var(--ink); }
@@ -2710,8 +2713,8 @@
   </div>
 
   <script src="/attribution.js"></script>
-  <script src="/biblioteca/videos/rutina.js?v=20261118-evaluacion"></script>
-  <script src="/biblioteca/assets/ruta-chat.js?v=20261123-pruebas"></script>
+  <script src="/biblioteca/videos/rutina.js?v=20261206-reserva"></script>
+  <script src="/biblioteca/assets/ruta-chat.js?v=20261206-reserva"></script>
   <script>
     (async function () {
       'use strict';
@@ -2825,6 +2828,24 @@
       } : {};
       if (memberSession) {
         try { window.localStorage.setItem('tr4_lead', JSON.stringify(lead)); } catch (e) { /* incógnito */ }
+      }
+
+      // ── Reserva del grupo del 4 de enero (6-dic-2026 al 4-ene-2027) ──
+      // Textos, fechas y enlaces los manda el CRM (`member.reserva`); null = fuera de fecha o ya
+      // compró. Las vistas y clics los registra biblioteca/reserva.js (cola TR4ReservaCola).
+      var reserva = (memberSession && memberSession.member && memberSession.member.reserva) || null;
+      function reservaCola(accion, punto) {
+        if (!reserva) return;
+        (window.TR4ReservaCola = window.TR4ReservaCola || []).push([accion, punto]);
+        if (window.TR4Reserva && window.TR4_RESERVA) window.TR4Reserva.vaciar();
+      }
+      function reservaEnlace(punto, texto) {
+        return '<a class="reserva-link" href="' + escapeHtml(reserva.enlaces[punto]) + '" target="_blank" rel="noopener" data-reserva-punto="' + punto + '">' + escapeHtml(texto) + '</a>';
+      }
+      function reservaAbrir(punto) {
+        if (!reserva) return;
+        reservaCola('clic', punto);
+        window.open(reserva.enlaces[punto], '_blank', 'noopener');
       }
 
       var activeAnnouncement = null;
@@ -3230,6 +3251,10 @@
 
       // ── Render de la biblioteca ──────────────────────────────
       var libraryEl = document.getElementById('library');
+      if (libraryEl) libraryEl.addEventListener('toggle', function (ev) {
+        var d = ev.target;
+        if (reserva && d && d.open && d.querySelector && d.querySelector('.reserva-bloq')) reservaCola('vista', 'paso-bloqueado');
+      }, true);
       var emptyEl = document.getElementById('empty');
       var libraryRendered = false;
 
@@ -3292,6 +3317,8 @@
             '<p class="locked-date">' + escapeHtml(apertura.larga) + '</p>' +
             '<p class="bloque-desc">' + (cantidad ? cantidad + (cantidad === 1 ? ' orientación te espera' : ' orientaciones te esperan') + ' en este paso. ' : '') +
               'Mientras tanto, sigue con lo que ya tienes abierto.</p>' +
+            (reserva ? '<p class="bloque-desc reserva-bloq">' + escapeHtml(reserva.textos.pasoBloqueado.texto) + ' ' +
+              reservaEnlace('paso-bloqueado', reserva.textos.pasoBloqueado.boton + ' →') + '</p>' : '') +
           '</div>';
         return section;
       }
@@ -3944,6 +3971,18 @@
           cta.href = urlCaso(ruta);
           cta.removeAttribute('target');
           cta.removeAttribute('rel');
+          cta.removeAttribute('data-reserva-punto');
+          // Durante la reserva del 4 de enero el llamado genérico (el que iba a /empezar) lleva a
+          // reservar el cupo. Los llamados a los casos de estudio no cambian.
+          if (reserva && llamado.destino === 'whatsapp') {
+            cta.querySelector('span').textContent = reserva.textos.leccion;
+            cta.setAttribute('data-destino', 'reserva');
+            cta.href = reserva.enlaces.leccion;
+            cta.setAttribute('target', '_blank');
+            cta.setAttribute('rel', 'noopener');
+            cta.setAttribute('data-reserva-punto', 'leccion');
+            reservaCola('vista', 'leccion');
+          }
         }
         sheet.hidden = !texto && recursos.length === 0 && !llamado;
       }
@@ -4045,7 +4084,8 @@
       var ICONOS = {
         libro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 1.5-3 4-3 7 0 1.4.9 2 2 2h1v9"/></svg>',
         calculadora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
-        lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6l.9.9 1.6-1.8M4.5 12l.9.9 1.6-1.8M4.5 18l.9.9 1.6-1.8"/></svg>'
+        lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6l.9.9 1.6-1.8M4.5 12l.9.9 1.6-1.8M4.5 18l.9.9 1.6-1.8"/></svg>',
+        calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3v3H8z"/></svg>'
       };
 
       // Material para llevar el plan al día a día (nuevos y antiguos). Por ahora vive en la página;
@@ -4161,6 +4201,13 @@
         }
         var deEvaluacion = avisoEvaluacion();
         if (deEvaluacion) { pintarBanner(deEvaluacion); return true; }
+        // Reserva del 4 de enero (6-dic-2026): sólo en las fechas de corte que manda el CRM.
+        if (reserva && reserva.aviso) {
+          pintarBanner({ clave: reserva.aviso.clave, icono: 'calendario', accion: 'Reservar',
+            titulo: reserva.aviso.titulo, texto: reserva.aviso.texto, abrir: function () { reservaAbrir('aviso'); } });
+          reservaCola('vista', 'aviso');
+          return true;
+        }
         // Recordatorio sutil del test de macros (18-nov-2026): una línea, nunca un popup. Sale a quien
         // ya vio algo de la Ruta y no tiene plan; una vez por visita, y la × lo oculta.
         if (!plan && progreso.length > 0) {
@@ -4879,6 +4926,8 @@
         }
         if (sp.tipo === 'CALCULAR_MACROS') return { portada: primeroDe('ruta-alimentacion'), abrir: function () { ACCESOS.macros.abrir(); } };
         if (sp.tipo === 'VER_CASOS') {
+          // Durante la reserva del 4 de enero, quien terminó la Ruta ve la reserva (6-dic-2026).
+          if (reserva) return { portada: primeroDe('ruta-vida-real'), reserva: true, abrir: function () { reservaAbrir('siguiente-paso'); } };
           return { portada: primeroDe('ruta-vida-real'), abrir: function () { irAlPaso(pasoDeLaRuta('details.route-casos')); } };
         }
         return null;
@@ -4967,6 +5016,14 @@
         poner(['nx-title', 'mobile-focus-recommendation'], sp.titulo);
         poner(['nx-description', 'mobile-focus-description', 'mobile-focus-lead'], sp.bajada);
         document.getElementById('mobile-focus-title-text').textContent = first ? 'sigue por aquí.' : 'Sigue por aquí.';
+        if (accion.reserva) {
+          var rt = reserva.textos.siguientePaso;
+          poner(['guide-kicker', 'mobile-focus-badge'], rt.rotulo);
+          poner(['nx-cta-text', 'mobile-focus-cta-text'], rt.boton);
+          poner(['nx-title', 'mobile-focus-recommendation'], rt.titulo);
+          poner(['nx-description', 'mobile-focus-description', 'mobile-focus-lead'], rt.bajada);
+          reservaCola('vista', 'siguiente-paso');
+        }
       }
       nextCardEl.addEventListener('click', function () {
         ejecutarPaso();
@@ -5147,6 +5204,8 @@
         // El clic a los planes conserva el nombre `ruta_cta_whatsapp`: el CRM descarta los eventos
         // que no tiene en su lista. `destino` separa los clics a /empezar de los viejos a WhatsApp.
         if (destino === 'whatsapp' || destino === '/empezar') { track('ruta_cta_whatsapp', { sesion: sesion, destino: '/empezar' }); return; }
+        // La reserva del 4 de enero cuenta como interés comercial, igual que el llamado de siempre.
+        if (destino === 'reserva') { track('ruta_cta_whatsapp', { sesion: sesion, destino: '/enero27' }); return; }
         // Mismo evento que los casos del módulo: el lead scoring ya lo lee como intención.
         track('bisagra_click', { estado: estadoBisagra(), caso: destino.replace('/testimonio-', ''), origen: 'video_cta', sesion: sesion });
       });
@@ -5174,6 +5233,9 @@
         var advisory = document.getElementById('bridge-advisory');
         var listo = window.TR4RutaChat.init({
           nombre: String(lead.nombre || '').split(' ')[0],
+          // Reserva del 4 de enero (6-dic-2026): saludo propio y el clic a WhatsApp cuenta como punto «chat».
+          saludo: reserva ? reserva.textos.chatSaludo : null,
+          alAbrirWhatsapp: reserva ? function () { reservaCola('clic', 'chat'); } : null,
           email: lead.email || '',
           estado: estadoBisagra(),
           // Sin WhatsApp de respaldo para los países de Fit4.
@@ -5431,6 +5493,6 @@
       setTimeout(checkReveals, 250);
     })();
   </script>
-  <script src="/biblioteca/black-banner.js?v=20261115" defer></script>
+  <script src="/biblioteca/reserva.js?v=20261206" defer></script>
 </body>
 </html>

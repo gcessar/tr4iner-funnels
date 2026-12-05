@@ -751,6 +751,12 @@
       transition: background 0.18s ease, transform 0.12s ease;
     }
     .res-cta:hover { background: #2B2519; }
+    /* Reserva del grupo del 4 de enero (6-dic-2026), debajo del botón a la Ruta. */
+    .res-reserva { margin-top: 18px; padding: 16px 18px; border: 1px solid #F5C518; border-radius: 8px; background: #FFF8DC; display: grid; gap: 6px; }
+    .res-reserva[hidden] { display: none; }
+    .res-reserva strong { font-size: 16px; line-height: 1.3; }
+    .res-reserva p { margin: 0; }
+    .res-reserva a { justify-self: start; margin-top: 4px; background: #F5C518; color: #16130E; font-weight: 750; text-decoration: none; padding: 10px 16px; border-radius: 999px; }
     .res-cta:active { transform: scale(0.985); }
     .res-cta svg { width: 16px; height: 16px; transition: transform 0.18s ease; }
     .res-cta:hover svg { transform: translateX(3px); }
@@ -1238,6 +1244,11 @@
           <span id="res-cta-label">Ver el paso 1 de mi ruta</span>
           <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8h11M9.5 4.5L13 8l-3.5 3.5"/></svg>
         </a>
+        <div class="res-reserva" id="res-reserva" hidden>
+          <strong id="res-reserva-titulo"></strong>
+          <p id="res-reserva-texto"></p>
+          <a id="res-reserva-cta" href="/enero27" target="_blank" rel="noopener" data-reserva-punto="macros"></a>
+        </div>
         <p class="res-note">
           Este punto de partida queda guardado en tu expediente.
         </p>
@@ -1278,6 +1289,16 @@
       };
       if (sessionData.member.plan) {
         try { window.localStorage.setItem('tr4_plan', JSON.stringify(sessionData.member.plan)); } catch (e) { /* incógnito */ }
+      }
+      // Reserva del grupo del 4 de enero (6-dic-2026): textos y enlace del CRM; null = no se muestra.
+      var reserva = sessionData.member.reserva || null;
+      if (reserva) {
+        document.getElementById('res-reserva-titulo').textContent = reserva.textos.macros.titulo;
+        document.getElementById('res-reserva-texto').textContent = reserva.textos.macros.texto;
+        var ctaReserva = document.getElementById('res-reserva-cta');
+        ctaReserva.textContent = reserva.textos.macros.boton;
+        ctaReserva.href = reserva.enlaces.macros;
+        document.getElementById('res-reserva').hidden = false;
       }
 
       function normalizeSexo(v) {
@@ -1375,6 +1396,10 @@
         Object.keys(steps).forEach(function (k) { steps[k].classList.remove('active'); });
         var stepName = FLOW[i];
         steps[stepName].classList.add('active');
+        if (stepName === 'resultado' && reserva) {
+          (window.TR4ReservaCola = window.TR4ReservaCola || []).push(['vista', 'macros']);
+          if (window.TR4Reserva && window.TR4_RESERVA) window.TR4Reserva.vaciar();
+        }
         var visibleTotal = FLOW.length;
         var progress = document.getElementById('progress');
         progress.setAttribute('aria-valuemax', String(visibleTotal));
@@ -1945,6 +1970,6 @@
       showStep(0);
     })();
   </script>
-  <script src="/biblioteca/black-banner.js?v=20261115" defer></script>
+  <script src="/biblioteca/reserva.js?v=20261206" defer></script>
 </body>
 </html>
